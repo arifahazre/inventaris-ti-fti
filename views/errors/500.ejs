@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title : 'Kesalahan Server (500)' %> | Inventaris TI FTI UNAND</title>
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+  <link href="/vendor/font-jakarta/400.css" rel="stylesheet" />
+  <link href="/vendor/font-jakarta/600.css" rel="stylesheet" />
+  <link href="/vendor/font-jakarta/700.css" rel="stylesheet" />
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+
+<body class="login-backdrop">
+  <div class="error-card card card-soft">
+    <div class="card-body p-4 p-sm-5 text-center">
+      <div class="kpi-icon-badge kpi-icon-badge--warning mx-auto mb-3" style="width: 56px; height: 56px; font-size: 1.5rem;" aria-hidden="true">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+      <div class="error-code mb-2" style="color: var(--light-error);">500</div>
+      <h1 class="h5 fw-bold mb-2">Terjadi Kesalahan Server</h1>
+      <p class="mb-4" style="font-size: 14px; color: var(--light-on-surface-variant);">
+        Sistem sedang mengalami gangguan internal. Silakan coba lagi beberapa saat lagi atau hubungi Administrator.
+      </p>
+      <a href="/" class="btn btn-accent-yellow">
+        <i class="bi bi-house-door" aria-hidden="true"></i>
+        <span>Kembali ke Beranda</span>
+      </a>
+    </div>
+  </div>
+</body>
+
+</html>

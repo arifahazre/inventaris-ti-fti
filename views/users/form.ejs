@@ -1,0 +1,179 @@
+<%
+  const isEdit = mode === 'edit';
+  const formAction = isEdit ? `/users/${targetUser.id_user}/edit` : '/users/tambah';
+  const findErr = (field) => (errors || []).find((e) => e.path === field);
+  const errUnit = findErr('nama_unit');
+  const errRuangan = findErr('id_ruangan');
+  const errUser = findErr('username');
+  const errPass = findErr('password');
+  const errKonf = findErr('konfirmasi_password');
+%>
+
+<%- include('../partials/pageHeader', {
+  headerTitle: isEdit ? 'Edit Akun User' : 'Tambah Akun User',
+  headerSubtitle: isEdit
+    ? 'Perbarui nama unit dan username. Password diubah lewat menu Reset Password.'
+    : 'Buat akun baru untuk unit laboratorium atau ruang. Role otomatis User dan status awal Aktif.',
+  actionUrl: '/users',
+  actionLabel: 'Kembali',
+  actionIcon: 'bi-arrow-left',
+  actionClass: 'btn-outline-secondary'
+}) %>
+
+<div class="card card-soft w-100">
+  <div class="card-body p-4">
+    <% if (errors && errors.length > 0) { %>
+      <div class="alert alert-danger alert-flash py-2 mb-3" role="alert">
+        <i class="bi bi-exclamation-circle-fill mt-1 flex-shrink-0" aria-hidden="true"></i>
+        <ul class="mb-0 ps-3 small">
+          <% errors.forEach((err) => { %>
+            <li><%= err.msg %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <form action="<%= formAction %>" method="POST" novalidate>
+      <% if (isEdit) { %>
+        <div class="mb-3">
+          <label class="form-label">Status Akun Saat Ini</label>
+          <div>
+            <%- include('../partials/statusBadge', { label: targetUser.status_akun }) %>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label for="nama_unit" class="form-label">
+            Nama Unit <span class="text-danger">*</span>
+          </label>
+          <input
+            type="text"
+            class="form-control <%= errUnit ? 'is-invalid' : '' %>"
+            id="nama_unit"
+            name="nama_unit"
+            maxlength="100"
+            value="<%= oldInput.nama_unit %>"
+            placeholder="Contoh: Laboratorium Data Science"
+            required
+            autofocus
+          />
+          <% if (errUnit) { %>
+            <div class="invalid-feedback d-flex align-items-center gap-1">
+              <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+              <span><%= errUnit.msg %></span>
+            </div>
+          <% } %>
+          <div class="form-text">Maksimal 100 karakter dan harus unik.</div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="id_ruangan" class="form-label">
+            Ruangan Unit <span class="text-danger">*</span>
+          </label>
+          <select
+            id="id_ruangan"
+            name="id_ruangan"
+            class="form-select <%= errRuangan ? 'is-invalid' : '' %>"
+            required
+          >
+            <option value="">-- Pilih Ruangan Unit --</option>
+            <% (typeof daftarRuangan !== 'undefined' && Array.isArray(daftarRuangan) ? daftarRuangan : []).forEach((r) => { %>
+              <option value="<%= r.id_ruangan %>" <%= String(oldInput.id_ruangan) === String(r.id_ruangan) ? 'selected' : '' %>>
+                <%= r.kode_ruangan %> - <%= r.nama_ruangan %><%= r.status_ruangan === 'Tidak Aktif' ? ' (Tidak Aktif)' : '' %>
+              </option>
+            <% }) %>
+          </select>
+          <% if (errRuangan) { %>
+            <div class="invalid-feedback d-flex align-items-center gap-1">
+              <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+              <span><%= errRuangan.msg %></span>
+            </div>
+          <% } %>
+          <div class="form-text">Menentukan daftar aset yang dapat dilihat dan dilaporkan oleh akun ini.</div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="username" class="form-label">
+            Username <span class="text-danger">*</span>
+          </label>
+          <input
+            type="text"
+            class="form-control <%= errUser ? 'is-invalid' : '' %>"
+            id="username"
+            name="username"
+            minlength="4"
+            maxlength="30"
+            value="<%= oldInput.username %>"
+            placeholder="Contoh: lab.datascience"
+            required
+          />
+          <% if (errUser) { %>
+            <div class="invalid-feedback d-flex align-items-center gap-1">
+              <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+              <span><%= errUser.msg %></span>
+            </div>
+          <% } %>
+          <div class="form-text">4 sampai 30 karakter; huruf kecil, angka, titik (.), dan garis bawah (_).</div>
+        </div>
+      </div>
+
+      <% if (!isEdit) { %>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="password" class="form-label">
+              Password <span class="text-danger">*</span>
+            </label>
+            <input
+              type="password"
+              class="form-control <%= errPass ? 'is-invalid' : '' %>"
+              id="password"
+              name="password"
+              minlength="8"
+              placeholder="Minimal 8 karakter"
+              required
+            />
+            <% if (errPass) { %>
+              <div class="invalid-feedback d-flex align-items-center gap-1">
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                <span><%= errPass.msg %></span>
+              </div>
+            <% } %>
+          </div>
+
+          <div class="col-md-6">
+            <label for="konfirmasi_password" class="form-label">
+              Konfirmasi Password <span class="text-danger">*</span>
+            </label>
+            <input
+              type="password"
+              class="form-control <%= errKonf ? 'is-invalid' : '' %>"
+              id="konfirmasi_password"
+              name="konfirmasi_password"
+              minlength="8"
+              placeholder="Ulangi password"
+              required
+            />
+            <% if (errKonf) { %>
+              <div class="invalid-feedback d-flex align-items-center gap-1">
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                <span><%= errKonf.msg %></span>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      <% } else { %>
+        <div class="mb-4"></div>
+      <% } %>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-accent-yellow px-4">
+          <i class="bi bi-save" aria-hidden="true"></i>
+          <span><%= isEdit ? 'Simpan Perubahan' : 'Buat Akun User' %></span>
+        </button>
+        <a href="/users" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>

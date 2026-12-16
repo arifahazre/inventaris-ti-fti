@@ -1,0 +1,41 @@
+<!-- Modal konfirmasi Bootstrap bersama untuk aksi yang mengubah status atau menghapus data -->
+<div class="modal fade" id="konfirmasiModal" tabindex="-1" aria-labelledby="konfirmasiModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="konfirmasiForm" method="POST" action="">
+        <input type="hidden" name="redirect_to" id="konfirmasiRedirectTo" value="index" />
+        <input type="hidden" name="status_baru" id="konfirmasiStatusBaru" value="" />
+        <div class="modal-header border-0 pb-0">
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body px-4 pt-0 pb-3">
+          <div id="konfirmasiModalIconWrap" class="modal-icon-circle modal-icon-circle--warning">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+          </div>
+          <h5 class="modal-title fw-bold mb-2" id="konfirmasiModalLabel">Konfirmasi</h5>
+          <p class="text-secondary small mb-0" id="konfirmasiModalPesan">Apakah Anda yakin ingin melanjutkan aksi ini?</p>
+          <div id="konfirmasiAlasanWrap" class="mt-3 d-none">
+            <label for="konfirmasiAlasanInput" class="form-label small fw-semibold mb-1">
+              Alasan Pembatalan <span class="text-danger">*</span>
+            </label>
+            <textarea
+              id="konfirmasiAlasanInput"
+              name="alasan_batal"
+              class="form-control form-control-sm"
+              rows="3"
+              minlength="5"
+              maxlength="500"
+              placeholder="Contoh: Kabel daya sudah dikencangkan dan perangkat kembali normal."
+              disabled
+            ></textarea>
+            <div class="form-text">Minimal 5 karakter, maksimal 500 karakter.</div>
+          </div>
+        </div>
+        <div class="modal-footer border-0 justify-content-end gap-2 px-4 pt-2 pb-4">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary-custom" id="konfirmasiSubmitBtn">Ya, Lanjutkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

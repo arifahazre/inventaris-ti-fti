@@ -1,0 +1,191 @@
+<%
+  const adaFilter = Boolean(filters.q || filters.status);
+%>
+
+<%- include('../partials/pageHeader', {
+  headerTitle: 'Manajemen Akun User',
+  headerSubtitle: 'Kelola akun unit laboratorium atau ruang (role User). Akun Admin tidak ditampilkan di halaman ini.',
+  actionUrl: '/users/tambah',
+  actionLabel: 'Tambah Akun User',
+  actionIcon: 'bi-person-plus'
+}) %>
+
+<!-- Form pencarian dan filter status akun -->
+<div class="card card-soft mb-4">
+  <div class="card-body">
+    <form action="/users" method="GET" class="row g-3 align-items-end">
+      <div class="col-12 col-md-5 col-lg-4">
+        <label for="q" class="form-label mb-1">Cari Nama Unit / Username</label>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+          <input
+            type="text"
+            id="q"
+            name="q"
+            class="form-control"
+            placeholder="Contoh: lab.tatakelola atau Infrastruktur..."
+            value="<%= filters.q %>"
+          />
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3 col-lg-2">
+        <label for="status" class="form-label mb-1">Status Akun</label>
+        <select id="status" name="status" class="form-select form-select-sm">
+          <option value="">Semua Status</option>
+          <% STATUS_AKUN.forEach((st) => { %>
+            <option value="<%= st %>" <%= filters.status === st ? 'selected' : '' %>><%= st %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="col-auto d-flex gap-2">
+        <button type="submit" class="btn btn-primary-custom btn-sm">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <span>Cari</span>
+        </button>
+        <% if (adaFilter) { %>
+          <a href="/users" class="btn btn-outline-secondary btn-sm">Reset</a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tabel daftar akun User -->
+<div class="card table-card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th style="width: 60px;" class="text-center ps-4">No</th>
+            <th>Nama Unit</th>
+            <th style="width: 155px;" class="text-center">Status Akun</th>
+            <th style="width: 300px;" class="col-aksi text-center pe-4">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (daftarUser.length === 0) { %>
+            <tr>
+              <td colspan="4" class="p-0">
+                <%- include('../partials/emptyState', {
+                  icon: 'bi-people',
+                  message: adaFilter ? 'Tidak ada akun User yang cocok dengan pencarian atau filter.' : 'Belum ada akun User.'
+                }) %>
+              </td>
+            </tr>
+          <% } else { %>
+            <% daftarUser.forEach((u, index) => { %>
+              <% const nomorUrut = (pagination.page - 1) * pagination.limit + index + 1; %>
+              <tr>
+                <td class="text-center ps-4 tabular-nums" style="color: var(--light-on-surface-variant);"><%= nomorUrut %></td>
+                <td>
+                  <div class="fw-semibold"><%= u.nama_unit || '-' %></div>
+                  <div style="font-size: 12px; color: var(--light-on-surface-variant);">
+                    <span class="mono-code" style="font-size: 12px;"><%= u.username %></span>
+                    <% if (u.kode_ruangan) { %>
+                      | <%= u.kode_ruangan %> - <%= u.nama_ruangan %>
+                    <% } else { %>
+                      | Belum tertaut ruangan
+                    <% } %>
+                  </div>
+                </td>
+                <td class="text-center">
+                  <%- include('../partials/statusBadge', { label: u.status_akun }) %>
+                </td>
+                <td class="col-aksi text-center pe-4">
+                  <div class="aksi-group">
+                    <a href="/users/<%= u.id_user %>/edit" class="btn-table-action" title="Edit">
+                      <i class="bi bi-pencil" aria-hidden="true"></i>
+                      <span>Edit</span>
+                    </a>
+                    <a href="/users/<%= u.id_user %>/reset-password" class="btn-table-action" title="Reset Password">
+                      <i class="bi bi-key" aria-hidden="true"></i>
+                      <span>Reset Password</span>
+                    </a>
+
+                    <% if (u.status_akun === 'Aktif') { %>
+                      <button
+                        type="button"
+                        class="btn-table-action btn-table-action--warning"
+                        data-bs-toggle="modal"
+                        data-bs-target="#konfirmasiModal"
+                        data-action="/users/<%= u.id_user %>/nonaktifkan"
+                        data-title="Nonaktifkan Akun User"
+                        data-message="Nonaktifkan akun <%= u.username %> (<%= u.nama_unit %>)? Jika akun ini sedang login, sesinya akan langsung dihentikan pada permintaan berikutnya."
+                        data-btn-text="Nonaktifkan"
+                        data-btn-class="btn-warning"
+                        data-redirect="index"
+                        title="Nonaktifkan"
+                      >
+                        <i class="bi bi-slash-circle" aria-hidden="true"></i>
+                        <span>Nonaktifkan</span>
+                      </button>
+                    <% } else { %>
+                      <button
+                        type="button"
+                        class="btn-table-action btn-table-action--success"
+                        data-bs-toggle="modal"
+                        data-bs-target="#konfirmasiModal"
+                        data-action="/users/<%= u.id_user %>/aktifkan"
+                        data-title="Aktifkan Akun User"
+                        data-message="Aktifkan kembali akun <%= u.username %> (<%= u.nama_unit %>) agar dapat login kembali?"
+                        data-btn-text="Aktifkan"
+                        data-btn-class="btn-success"
+                        data-redirect="index"
+                        title="Aktifkan"
+                      >
+                        <i class="bi bi-check-circle" aria-hidden="true"></i>
+                        <span>Aktifkan</span>
+                      </button>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer pagination -->
+  <% if (pagination.totalData > 0) { %>
+    <%
+      const mulai = (pagination.page - 1) * pagination.limit + 1;
+      const akhir = Math.min(pagination.page * pagination.limit, pagination.totalData);
+    %>
+    <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <small style="color: var(--light-on-surface-variant);">
+        Menampilkan <%= mulai %> sampai <%= akhir %> dari <%= pagination.totalData %> akun User
+      </small>
+
+      <% if (pagination.totalPages > 1) { %>
+        <nav aria-label="Navigasi halaman akun User">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+              <a class="page-link" href="/users?page=<%= pagination.page - 1 %><%= filterQuery %>">
+                Sebelumnya
+              </a>
+            </li>
+
+            <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+              <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
+                <a class="page-link" href="/users?page=<%= p %><%= filterQuery %>"><%= p %></a>
+              </li>
+            <% } %>
+
+            <li class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
+              <a class="page-link" href="/users?page=<%= pagination.page + 1 %><%= filterQuery %>">
+                Berikutnya
+              </a>
+            </li>
+          </ul>
+        </nav>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/confirmModal') %>

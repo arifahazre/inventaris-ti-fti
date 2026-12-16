@@ -1,0 +1,29 @@
+{
+  "name": "inventaris-ti-fti",
+  "version": "1.0.0",
+  "description": "Sistem Informasi Inventaris Infrastruktur TI Fakultas Teknologi Informasi Universitas Andalas",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "seed": "node database/seed.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "bcrypt": "^6.0.0",
+    "bootstrap": "^5.3.3",
+    "bootstrap-icons": "^1.11.3",
+    "connect-flash": "^0.1.1",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "mysql2": "^3.26.1"
+  }
+}

@@ -1,0 +1,196 @@
+<%
+  function infoTombolTransisi(statusTujuan) {
+    if (statusTujuan === 'Diproses') return { label: 'Proses', btnClass: 'btn-info', modalBtnClass: 'btn-info', icon: 'bi-tools' };
+    if (statusTujuan === 'Selesai') return { label: 'Selesai', btnClass: 'btn-success', modalBtnClass: 'btn-success', icon: 'bi-check-circle' };
+    return { label: 'Tolak', btnClass: 'btn-danger', modalBtnClass: 'btn-danger', icon: 'bi-x-circle' };
+  }
+
+  function formatTanggal(tgl) {
+    return new Date(tgl).toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  const kembaliUrl = user.role === 'Admin' ? '/laporan' : '/laporan/saya';
+  const transisiList = TRANSISI_STATUS_LAPORAN[laporan.status_laporan] || [];
+  const bolehArsip = STATUS_LAPORAN_BOLEH_ARSIP.includes(laporan.status_laporan);
+%>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Detail Laporan Kerusakan</h1>
+    <p class="page-subtitle">Informasi lengkap laporan kerusakan perangkat TI.</p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <a href="<%= kembaliUrl %>" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      <span>Kembali</span>
+    </a>
+
+    <% if (user.role === 'Admin' && laporan.is_deleted === 0) { %>
+      <% transisiList.forEach((tujuan) => { %>
+        <% const cfg = infoTombolTransisi(tujuan); %>
+        <button
+          type="button"
+          class="btn <%= cfg.btnClass %>"
+          data-bs-toggle="modal"
+          data-bs-target="#konfirmasiModal"
+          data-action="/laporan/<%= laporan.id_laporan %>/status"
+          data-status-baru="<%= tujuan %>"
+          data-title="Ubah Status Laporan"
+          data-message="Ubah status laporan <%= laporan.kode_laporan %> dari <%= laporan.status_laporan %> menjadi <%= tujuan %>?"
+          data-btn-text="<%= cfg.label %>"
+          data-btn-class="<%= cfg.modalBtnClass %>"
+          data-redirect="detail"
+        >
+          <i class="bi <%= cfg.icon %>" aria-hidden="true"></i>
+          <span><%= cfg.label %></span>
+        </button>
+      <% }) %>
+
+      <% if (bolehArsip) { %>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          data-bs-toggle="modal"
+          data-bs-target="#konfirmasiModal"
+          data-action="/laporan/<%= laporan.id_laporan %>/arsip"
+          data-status-baru=""
+          data-title="Arsipkan Laporan"
+          data-message="Arsipkan laporan <%= laporan.kode_laporan %>? Laporan arsip tidak dapat diubah lagi."
+          data-btn-text="Arsipkan"
+          data-btn-class="btn-secondary"
+          data-redirect="detail"
+        >
+          <i class="bi bi-archive" aria-hidden="true"></i>
+          <span>Arsipkan</span>
+        </button>
+      <% } %>
+    <% } %>
+    <% if (user.role === 'User' && laporan.is_deleted === 0 && laporan.status_laporan === 'Menunggu') { %>
+      <button
+        type="button"
+        class="btn btn-outline-danger"
+        data-bs-toggle="modal"
+        data-bs-target="#konfirmasiModal"
+        data-action="/laporan/<%= laporan.id_laporan %>/batal"
+        data-status-baru=""
+        data-title="Batalkan Laporan"
+        data-message="Batalkan laporan <%= laporan.kode_laporan %>? Laporan yang dibatalkan tidak akan diproses oleh Admin."
+        data-btn-text="Batalkan Laporan"
+        data-btn-class="btn-danger"
+        data-redirect="detail"
+        data-need-alasan="1"
+      >
+        <i class="bi bi-x-circle" aria-hidden="true"></i>
+        <span>Batalkan Laporan</span>
+      </button>
+    <% } %>
+  </div>
+</div>
+
+<% if (user.role === 'Admin' && laporan.status_laporan === 'Selesai') { %>
+  <div class="alert alert-info alert-flash py-2 small mb-3">
+    <i class="bi bi-info-circle mt-1 flex-shrink-0" aria-hidden="true"></i>
+    <div>Pastikan kondisi aset sudah diperbarui sesuai kondisi sebenarnya.</div>
+  </div>
+<% } %>
+
+<div class="card card-soft overflow-hidden">
+  <div class="card-header">
+    <h2 class="card-title-sm">Informasi Laporan</h2>
+  </div>
+  <div class="card-body p-0">
+    <div class="row g-0">
+      <div class="col-6 col-md-3 detail-spec-item detail-spec-item--bordered">
+        <div class="detail-spec-label">Kode Laporan</div>
+        <div class="mono-code fs-5"><%= laporan.kode_laporan %></div>
+      </div>
+
+      <div class="col-6 col-md-3 detail-spec-item detail-spec-item--bordered">
+        <div class="detail-spec-label">Status Laporan</div>
+        <div>
+          <%- include('../partials/statusBadge', { label: laporan.status_laporan }) %>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3 detail-spec-item detail-spec-item--bordered">
+        <div class="detail-spec-label">Status Arsip</div>
+        <div>
+          <% if (laporan.is_deleted === 1) { %>
+            <%- include('../partials/statusBadge', { label: 'Diarsipkan' }) %>
+          <% } else { %>
+            <%- include('../partials/statusBadge', { label: 'Aktif (Belum Diarsipkan)' }) %>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3 detail-spec-item">
+        <div class="detail-spec-label">Tanggal Laporan</div>
+        <div class="detail-spec-value tabular-nums" style="font-size: 14px;"><%= formatTanggal(laporan.tanggal_laporan) %></div>
+      </div>
+
+      <div class="col-md-6 detail-spec-item detail-spec-item--bordered">
+        <div class="detail-spec-label">Aset TI</div>
+        <div class="fw-semibold">
+          <a href="/aset/<%= laporan.id_aset %>" class="text-decoration-none">
+            <%= laporan.kode_aset %> - <%= laporan.nama_aset %>
+          </a>
+        </div>
+        <div class="small mt-1" style="color: var(--light-on-surface-variant);">
+          Ruangan: <%= laporan.kode_ruangan %> - <%= laporan.nama_ruangan %>
+        </div>
+      </div>
+
+      <div class="col-md-6 detail-spec-item">
+        <div class="detail-spec-label">Pelapor</div>
+        <div class="fw-semibold"><%= laporan.nama_unit || laporan.username %></div>
+        <div class="small mt-1" style="color: var(--light-on-surface-variant);">
+          Akun: <span class="mono-code" style="font-size: 12px;"><%= laporan.username %></span> (<%= laporan.role_pelapor %>)
+        </div>
+      </div>
+
+      <div class="col-12 detail-spec-item <%= laporan.status_laporan === 'Dibatalkan' ? 'detail-spec-item--bordered' : 'border-bottom-0' %>">
+        <div class="detail-spec-label mb-2">Deskripsi Kerusakan</div>
+        <div class="p-3 rounded-3" style="background-color: var(--light-surface-container-low); border: 1px solid var(--light-outline-variant); white-space: pre-line;">
+          <%= laporan.deskripsi_kerusakan %>
+        </div>
+      </div>
+
+      <% if (laporan.status_laporan === 'Dibatalkan') { %>
+        <div class="col-12 detail-spec-item border-bottom-0">
+          <div class="detail-spec-label mb-2">Alasan Pembatalan</div>
+          <div class="p-3 rounded-3" style="background-color: var(--light-surface-container-low); border: 1px solid var(--light-outline-variant); white-space: pre-line;">
+            <%= laporan.alasan_batal || 'Tidak ada catatan pembatalan.' %>
+          </div>
+        </div>
+      <% } %>
+    </div>
+    <% if (user.role === 'User' && laporan.is_deleted === 0 && laporan.status_laporan === 'Menunggu') { %>
+      <button
+        type="button"
+        class="btn btn-outline-danger"
+        data-bs-toggle="modal"
+        data-bs-target="#konfirmasiModal"
+        data-action="/laporan/<%= laporan.id_laporan %>/batal"
+        data-status-baru=""
+        data-title="Batalkan Laporan"
+        data-message="Batalkan laporan <%= laporan.kode_laporan %>? Laporan yang dibatalkan tidak akan diproses oleh Admin."
+        data-btn-text="Batalkan Laporan"
+        data-btn-class="btn-danger"
+        data-redirect="detail"
+        data-need-alasan="1"
+      >
+        <i class="bi bi-x-circle" aria-hidden="true"></i>
+        <span>Batalkan Laporan</span>
+      </button>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/confirmModal') %>

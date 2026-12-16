@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title === 'Dashboard Unit Lab' ? 'Dashboard Unit / Ruangan' : title %> | Inventaris TI FTI UNAND</title>
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+  <link href="/vendor/font-jakarta/400.css" rel="stylesheet" />
+  <link href="/vendor/font-jakarta/500.css" rel="stylesheet" />
+  <link href="/vendor/font-jakarta/600.css" rel="stylesheet" />
+  <link href="/vendor/font-jakarta/700.css" rel="stylesheet" />
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+</head>
+
+<body>
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <%- include('../partials/sidebar') %>
+
+    <div class="main-shell">
+      <%- include('../partials/navbar') %>
+
+      <main class="main-content">
+        <% if (successMessages && successMessages.length > 0) { %>
+          <% successMessages.forEach((msg) => { %>
+            <div class="alert alert-success alert-flash alert-dismissible fade show mb-3" role="alert">
+              <i class="bi bi-check-circle-fill mt-1 flex-shrink-0" aria-hidden="true"></i>
+              <div class="flex-grow-1"><%= msg %></div>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+          <% }) %>
+        <% } %>
+
+        <% if (errorMessages && errorMessages.length > 0) { %>
+          <% errorMessages.forEach((msg) => { %>
+            <div class="alert alert-danger alert-flash alert-dismissible fade show mb-3" role="alert">
+              <i class="bi bi-exclamation-triangle-fill mt-1 flex-shrink-0" aria-hidden="true"></i>
+              <div class="flex-grow-1"><%= msg %></div>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+          <% }) %>
+        <% } %>
+
+        <%- include(contentView) %>
+      </main>
+    </div>
+  </div>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+
+</html>

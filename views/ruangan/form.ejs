@@ -1,0 +1,86 @@
+<%
+  const isEdit = mode === 'edit';
+  const formAction = isEdit ? `/ruangan/${ruangan.id_ruangan}/edit` : '/ruangan/tambah';
+  const errorNama = (errors || []).find((e) => e.path === 'nama_ruangan');
+%>
+
+<%- include('../partials/pageHeader', {
+  headerTitle: isEdit ? 'Edit Ruangan' : 'Tambah Ruangan',
+  headerSubtitle: isEdit
+    ? 'Ubah nama ruangan. Kode dan status tidak diubah dari form ini.'
+    : 'Masukkan nama ruangan baru. Kode ruangan akan dibuat otomatis oleh sistem.',
+  actionUrl: '/ruangan',
+  actionLabel: 'Kembali',
+  actionIcon: 'bi-arrow-left',
+  actionClass: 'btn-outline-secondary'
+}) %>
+
+<div class="card card-soft w-100">
+  <div class="card-body p-4">
+    <% if (errors && errors.length > 0) { %>
+      <div class="alert alert-danger alert-flash py-2 mb-3" role="alert">
+        <i class="bi bi-exclamation-circle-fill mt-1 flex-shrink-0" aria-hidden="true"></i>
+        <ul class="mb-0 ps-3 small">
+          <% errors.forEach((err) => { %>
+            <li><%= err.msg %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <form action="<%= formAction %>" method="POST" novalidate>
+      <% if (isEdit) { %>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Kode Ruangan</label>
+            <input
+              type="text"
+              class="form-control mono-code"
+              value="<%= ruangan.kode_ruangan %>"
+              readonly
+              disabled
+            />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Status Saat Ini</label>
+            <div class="pt-1">
+              <%- include('../partials/statusBadge', { label: ruangan.status_ruangan }) %>
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="mb-4">
+        <label for="nama_ruangan" class="form-label">
+          Nama Ruangan <span class="text-danger">*</span>
+        </label>
+        <input
+          type="text"
+          class="form-control <%= errorNama ? 'is-invalid' : '' %>"
+          id="nama_ruangan"
+          name="nama_ruangan"
+          maxlength="100"
+          value="<%= oldInput.nama_ruangan %>"
+          placeholder="Contoh: Laboratorium Tata Kelola Infrastruktur TI"
+          required
+          autofocus
+        />
+        <% if (errorNama) { %>
+          <div class="invalid-feedback d-flex align-items-center gap-1">
+            <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+            <span><%= errorNama.msg %></span>
+          </div>
+        <% } %>
+        <div class="form-text">Maksimal 100 karakter dan tidak boleh sama dengan ruangan lain.</div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-accent-yellow px-4">
+          <i class="bi bi-save" aria-hidden="true"></i>
+          <span><%= isEdit ? 'Simpan Perubahan' : 'Simpan Ruangan' %></span>
+        </button>
+        <a href="/ruangan" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>

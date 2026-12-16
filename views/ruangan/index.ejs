@@ -1,0 +1,229 @@
+<%- include('../partials/pageHeader', {
+  headerTitle: user.role === 'Admin' ? 'Manajemen Ruangan' : 'Data Ruangan',
+  headerSubtitle: 'Daftar ruangan dan laboratorium di Fakultas Teknologi Informasi Universitas Andalas.',
+  actionUrl: user.role === 'Admin' ? '/ruangan/tambah' : null,
+  actionLabel: 'Tambah Ruangan',
+  actionIcon: 'bi-plus-lg'
+}) %>
+
+<!-- Form pencarian berdasarkan kode atau nama ruangan -->
+<div class="card card-soft mb-4">
+  <div class="card-body">
+    <form action="/ruangan" method="GET" class="row g-2 align-items-center">
+      <div class="col-12 col-md-6 col-lg-5">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+          <input
+            type="text"
+            name="q"
+            class="form-control"
+            placeholder="Cari kode (RNG-001) atau nama ruangan..."
+            value="<%= keyword %>"
+          />
+        </div>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary-custom btn-sm">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <span>Cari</span>
+        </button>
+      </div>
+      <% if (keyword) { %>
+        <div class="col-auto">
+          <a href="/ruangan" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+      <% } %>
+      <% if (user.role === 'Admin') { %>
+        <div class="col-auto ms-md-auto">
+          <a
+            href="/ruangan/export<%= keyword ? '?q=' + encodeURIComponent(keyword) : '' %>"
+            class="btn btn-outline-success btn-sm"
+            title="Unduh data sesuai pencarian yang sedang diterapkan"
+          >
+            <i class="bi bi-file-earmark-excel" aria-hidden="true"></i>
+            <span>Ekspor Excel</span>
+          </a>
+        </div>
+      <% } %>
+    </form>
+  </div>
+</div>
+
+<!-- Tabel daftar ruangan -->
+<div class="card table-card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th style="width: 60px;" class="text-center ps-4">No</th>
+            <th>Nama Ruangan</th>
+            <th style="width: 155px;" class="text-center">Status</th>
+            <th style="width: 130px;" class="text-center">Jumlah Aset</th>
+            <th style="width: 220px;" class="col-aksi text-center pe-4">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (daftarRuangan.length === 0) { %>
+            <tr>
+              <td colspan="5" class="p-0">
+                <%- include('../partials/emptyState', {
+                  icon: 'bi-building',
+                  message: keyword ? 'Tidak ada ruangan yang cocok dengan kata kunci pencarian.' : 'Belum ada data ruangan.'
+                }) %>
+              </td>
+            </tr>
+          <% } else { %>
+            <% daftarRuangan.forEach((r, index) => { %>
+              <% const nomorUrut = (pagination.page - 1) * pagination.limit + index + 1; %>
+              <% const jumlahAset = Number(r.jumlah_aset) || 0; %>
+              <tr>
+                <td class="text-center ps-4 tabular-nums" style="color: var(--light-on-surface-variant);">
+                  <%= nomorUrut %>
+                </td>
+                <td>
+                  <div class="fw-semibold"><%= r.nama_ruangan %></div>
+                  <div class="mono-code" style="font-size: 12px;"><%= r.kode_ruangan %></div>
+                </td>
+                <td class="text-center">
+                  <%- include('../partials/statusBadge', { label: r.status_ruangan }) %>
+                </td>
+                <td class="text-center fw-semibold tabular-nums"><%= jumlahAset %></td>
+                <td class="col-aksi text-center pe-4">
+                  <div class="aksi-group">
+                    <a href="/ruangan/<%= r.id_ruangan %>" class="btn-table-action" title="Detail">
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                      <span>Detail</span>
+                    </a>
+
+                    <% if (user.role === 'Admin') { %>
+                      <a href="/ruangan/<%= r.id_ruangan %>/edit" class="btn-table-action" title="Edit">
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                        <span>Edit</span>
+                      </a>
+
+                      <% if (r.status_ruangan === 'Aktif') { %>
+                        <% if (jumlahAset === 0) { %>
+                          <button
+                            type="button"
+                            class="btn-table-action btn-table-action--danger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#konfirmasiModal"
+                            data-action="/ruangan/<%= r.id_ruangan %>/hapus"
+                            data-title="Hapus Ruangan Permanen"
+                            data-message="Yakin ingin menghapus permanen ruangan <%= r.kode_ruangan %> (<%= r.nama_ruangan %>)? Aksi ini tidak dapat dibatalkan."
+                            data-btn-text="Hapus Permanen"
+                            data-btn-class="btn-danger"
+                            data-redirect="index"
+                            title="Hapus"
+                          >
+                            <i class="bi bi-trash" aria-hidden="true"></i>
+                            <span>Hapus</span>
+                          </button>
+                        <% } else { %>
+                          <button
+                            type="button"
+                            class="btn-table-action btn-table-action--warning"
+                            data-bs-toggle="modal"
+                            data-bs-target="#konfirmasiModal"
+                            data-action="/ruangan/<%= r.id_ruangan %>/nonaktifkan"
+                            data-title="Nonaktifkan Ruangan"
+                            data-message="Nonaktifkan ruangan <%= r.kode_ruangan %> (<%= r.nama_ruangan %>)?"
+                            data-btn-text="Nonaktifkan"
+                            data-btn-class="btn-warning"
+                            data-redirect="index"
+                            title="Nonaktifkan"
+                          >
+                            <i class="bi bi-slash-circle" aria-hidden="true"></i>
+                            <span>Nonaktifkan</span>
+                          </button>
+                        <% } %>
+                      <% } else { %>
+                        <button
+                          type="button"
+                          class="btn-table-action btn-table-action--success"
+                          data-bs-toggle="modal"
+                          data-bs-target="#konfirmasiModal"
+                          data-action="/ruangan/<%= r.id_ruangan %>/aktifkan"
+                          data-title="Aktifkan Ruangan"
+                          data-message="Aktifkan kembali ruangan <%= r.kode_ruangan %> (<%= r.nama_ruangan %>)?"
+                          data-btn-text="Aktifkan"
+                          data-btn-class="btn-success"
+                          data-redirect="index"
+                          title="Aktifkan"
+                        >
+                          <i class="bi bi-check-circle" aria-hidden="true"></i>
+                          <span>Aktifkan</span>
+                        </button>
+                        <% if (jumlahAset === 0) { %>
+                          <button
+                            type="button"
+                            class="btn-table-action btn-table-action--danger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#konfirmasiModal"
+                            data-action="/ruangan/<%= r.id_ruangan %>/hapus"
+                            data-title="Hapus Ruangan Permanen"
+                            data-message="Yakin ingin menghapus permanen ruangan <%= r.kode_ruangan %> (<%= r.nama_ruangan %>)? Aksi ini tidak dapat dibatalkan."
+                            data-btn-text="Hapus Permanen"
+                            data-btn-class="btn-danger"
+                            data-redirect="index"
+                            title="Hapus"
+                          >
+                            <i class="bi bi-trash" aria-hidden="true"></i>
+                            <span>Hapus</span>
+                          </button>
+                        <% } %>
+                      <% } %>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer pagination -->
+  <% if (pagination.totalData > 0) { %>
+    <%
+      const mulai = (pagination.page - 1) * pagination.limit + 1;
+      const akhir = Math.min(pagination.page * pagination.limit, pagination.totalData);
+      const queryCari = keyword ? `&q=${encodeURIComponent(keyword)}` : '';
+    %>
+    <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <small style="color: var(--light-on-surface-variant);">
+        Menampilkan <%= mulai %> sampai <%= akhir %> dari <%= pagination.totalData %> ruangan
+      </small>
+
+      <% if (pagination.totalPages > 1) { %>
+        <nav aria-label="Navigasi halaman ruangan">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+              <a class="page-link" href="/ruangan?page=<%= pagination.page - 1 %><%= queryCari %>">
+                Sebelumnya
+              </a>
+            </li>
+
+            <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+              <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
+                <a class="page-link" href="/ruangan?page=<%= p %><%= queryCari %>"><%= p %></a>
+              </li>
+            <% } %>
+
+            <li class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
+              <a class="page-link" href="/ruangan?page=<%= pagination.page + 1 %><%= queryCari %>">
+                Berikutnya
+              </a>
+            </li>
+          </ul>
+        </nav>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<% if (user.role === 'Admin') { %>
+  <%- include('../partials/confirmModal') %>
+<% } %>

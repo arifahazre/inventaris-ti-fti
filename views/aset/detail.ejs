@@ -1,0 +1,247 @@
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Detail Aset TI</h1>
+    <p class="page-subtitle">Informasi lengkap perangkat dan lokasi ruangannya.</p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/aset" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      <span>Kembali</span>
+    </a>
+
+    <% if (user.role === 'Admin') { %>
+      <a href="/aset/<%= aset.id_aset %>/edit" class="btn btn-outline-primary">
+        <i class="bi bi-pencil" aria-hidden="true"></i>
+        <span>Edit</span>
+      </a>
+
+      <% if (aset.status_aset === 'Aktif') { %>
+        <button
+          type="button"
+          class="btn btn-warning"
+          data-bs-toggle="modal"
+          data-bs-target="#konfirmasiModal"
+          data-action="/aset/<%= aset.id_aset %>/nonaktifkan"
+          data-title="Nonaktifkan Aset"
+          data-message="Nonaktifkan aset <%= aset.kode_aset %> (<%= aset.nama_aset %>)?"
+          data-btn-text="Nonaktifkan"
+          data-btn-class="btn-warning"
+          data-redirect="detail"
+        >
+          <i class="bi bi-slash-circle" aria-hidden="true"></i>
+          <span>Nonaktifkan</span>
+        </button>
+
+        <% if (jumlahLaporan === 0) { %>
+          <button
+            type="button"
+            class="btn btn-danger"
+            data-bs-toggle="modal"
+            data-bs-target="#konfirmasiModal"
+            data-action="/aset/<%= aset.id_aset %>/hapus"
+            data-title="Hapus Aset Permanen"
+            data-message="Yakin ingin menghapus permanen aset <%= aset.kode_aset %> (<%= aset.nama_aset %>)? Aksi ini tidak dapat dibatalkan."
+            data-btn-text="Hapus Permanen"
+            data-btn-class="btn-danger"
+            data-redirect="index"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+            <span>Hapus</span>
+          </button>
+        <% } %>
+      <% } else { %>
+        <button
+          type="button"
+          class="btn btn-success"
+          data-bs-toggle="modal"
+          data-bs-target="#konfirmasiModal"
+          data-action="/aset/<%= aset.id_aset %>/aktifkan"
+          data-title="Aktifkan Aset"
+          data-message="Aktifkan kembali aset <%= aset.kode_aset %> (<%= aset.nama_aset %>)?"
+          data-btn-text="Aktifkan"
+          data-btn-class="btn-success"
+          data-redirect="detail"
+        >
+          <i class="bi bi-check-circle" aria-hidden="true"></i>
+          <span>Aktifkan</span>
+        </button>
+        <% if (jumlahLaporan === 0) { %>
+          <button
+            type="button"
+            class="btn btn-danger"
+            data-bs-toggle="modal"
+            data-bs-target="#konfirmasiModal"
+            data-action="/aset/<%= aset.id_aset %>/hapus"
+            data-title="Hapus Aset Permanen"
+            data-message="Yakin ingin menghapus permanen aset <%= aset.kode_aset %> (<%= aset.nama_aset %>)? Aksi ini tidak dapat dibatalkan."
+            data-btn-text="Hapus Permanen"
+            data-btn-class="btn-danger"
+            data-redirect="index"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+            <span>Hapus</span>
+          </button>
+        <% } %>
+      <% } %>
+    <% } %>
+  </div>
+</div>
+
+<!-- Kartu informasi detail aset (satu kartu bersih dengan garis pemisah) -->
+<div class="card card-soft overflow-hidden">
+  <div class="card-header">
+    <h2 class="card-title-sm">Informasi Perangkat</h2>
+  </div>
+  <div class="card-body p-0">
+    <div class="row g-0">
+      <div class="col-md-4 detail-spec-item detail-spec-item--bordered">
+        <div class="detail-spec-label">Kode Aset</div>
+        <div class="mono-code fs-5"><%= aset.kode_aset %></div>
+      </div>
+
+      <div class="col-md-8 detail-spec-item">
+        <div class="detail-spec-label">Nama Aset</div>
+        <div class="fw-bold fs-5"><%= aset.nama_aset %></div>
+      </div>
+
+      <div class="col-md-4 detail-spec-item detail-spec-item--bordered">
+        <div class="detail-spec-label">Kategori</div>
+        <div class="detail-spec-value"><%= aset.kategori %></div>
+      </div>
+
+      <div class="col-md-4 detail-spec-item detail-spec-item--bordered">
+        <div class="detail-spec-label">Ruangan</div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <% if (user && user.role === 'Admin') { %>
+            <a href="/ruangan/<%= aset.id_ruangan %>" class="fw-semibold text-decoration-none">
+              <%= aset.kode_ruangan %> - <%= aset.nama_ruangan %>
+            </a>
+          <% } else { %>
+            <span class="fw-semibold">
+              <%= aset.kode_ruangan %> - <%= aset.nama_ruangan %>
+            </span>
+          <% } %>
+          <%- include('../partials/statusBadge', { label: aset.status_ruangan }) %>
+        </div>
+      </div>
+
+      <div class="col-md-4 detail-spec-item">
+        <div class="detail-spec-label">Tahun Perolehan</div>
+        <div class="detail-spec-value tabular-nums"><%= aset.tahun_perolehan %></div>
+      </div>
+
+      <div class="col-md-4 detail-spec-item detail-spec-item--bordered border-bottom-0">
+        <div class="detail-spec-label">Kondisi</div>
+        <div>
+          <%- include('../partials/statusBadge', { label: aset.kondisi }) %>
+        </div>
+      </div>
+
+      <div class="col-md-4 detail-spec-item detail-spec-item--bordered border-bottom-0">
+        <div class="detail-spec-label">Status Aset</div>
+        <div>
+          <%- include('../partials/statusBadge', { label: aset.status_aset }) %>
+        </div>
+      </div>
+
+      <div class="col-md-4 detail-spec-item border-bottom-0">
+        <div class="detail-spec-label">Jumlah Laporan Kerusakan</div>
+        <div class="fw-bold fs-5 tabular-nums"><%= jumlahLaporan %></div>
+        <small style="color: var(--light-on-surface-variant);">
+          <%= user.role === 'User' ? 'Laporan aktif unit untuk aset ini' : 'Total laporan yang pernah dibuat untuk aset ini' %>
+        </small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Daftar laporan kerusakan untuk aset ini -->
+<div id="riwayat-laporan" class="card table-card mt-4">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h2 class="card-title-sm">Riwayat Laporan Kerusakan Aset Ini</h2>
+      <small style="color: var(--light-on-surface-variant);">
+        <%= user.role === 'User' ? 'Laporan aktif milik unit Anda pada perangkat ini.' : 'Seluruh laporan kerusakan yang tercatat untuk perangkat ini.' %>
+      </small>
+    </div>
+    <% if (user.role === 'User' && aset.status_aset === 'Aktif') { %>
+      <a href="/laporan/buat" class="btn btn-accent-yellow btn-sm">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+        <span>Buat Laporan</span>
+      </a>
+    <% } %>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th class="text-center ps-4" style="width: 110px;">Kode</th>
+            <th class="text-center" style="width: 165px;">Tanggal</th>
+            <th>Deskripsi Kerusakan</th>
+            <th class="text-center" style="width: 145px;">Status</th>
+            <th class="col-aksi text-center pe-4" style="width: 110px;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% const listLap = typeof daftarLaporanAset !== 'undefined' && Array.isArray(daftarLaporanAset) ? daftarLaporanAset : []; %>
+          <% if (listLap.length === 0) { %>
+            <tr>
+              <td colspan="5" class="p-0">
+                <%- include('../partials/emptyState', {
+                  icon: 'bi-journal-check',
+                  message: 'Belum ada laporan kerusakan untuk aset ini.'
+                }) %>
+              </td>
+            </tr>
+          <% } else { %>
+            <% listLap.forEach((lap) => { %>
+              <%
+                const tglTeks = new Date(lap.tanggal_laporan).toLocaleString('id-ID', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                });
+              %>
+              <tr>
+                <td class="text-center ps-4 mono-code text-nowrap"><%= lap.kode_laporan %></td>
+                <td class="text-center small tabular-nums text-nowrap" style="color: var(--light-on-surface-variant);">
+                  <%= tglTeks %>
+                </td>
+                <td>
+                  <div class="small"><%= lap.deskripsi_kerusakan %></div>
+                  <% if (user.role === 'Admin' && lap.nama_unit) { %>
+                    <div style="font-size: 11.5px; color: var(--light-on-surface-variant);">
+                      Pelapor: <%= lap.nama_unit %>
+                    </div>
+                  <% } %>
+                </td>
+                <td class="text-center">
+                  <div class="d-inline-flex flex-column gap-1 align-items-center">
+                    <%- include('../partials/statusBadge', { label: lap.status_laporan }) %>
+                    <% if (lap.is_deleted === 1) { %>
+                      <%- include('../partials/statusBadge', { label: 'Arsip' }) %>
+                    <% } %>
+                  </div>
+                </td>
+                <td class="col-aksi col-aksi--centered pe-4">
+                  <a href="/laporan/<%= lap.id_laporan %>" class="btn-table-action" title="Detail Laporan">
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                    <span>Detail</span>
+                  </a>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<% if (user.role === 'Admin') { %>
+  <%- include('../partials/confirmModal') %>
+<% } %>

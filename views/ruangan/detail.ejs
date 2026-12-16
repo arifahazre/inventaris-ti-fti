@@ -1,0 +1,175 @@
+<% const jumlahAset = Number(ruangan.jumlah_aset) || 0; %>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Detail Ruangan</h1>
+    <p class="page-subtitle">Informasi ruangan dan daftar aset TI yang terdaftar di dalamnya.</p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/ruangan" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>
+      <span>Kembali</span>
+    </a>
+
+    <% if (user.role === 'Admin') { %>
+      <a href="/ruangan/<%= ruangan.id_ruangan %>/edit" class="btn btn-outline-primary">
+        <i class="bi bi-pencil" aria-hidden="true"></i>
+        <span>Edit</span>
+      </a>
+
+      <% if (ruangan.status_ruangan === 'Aktif') { %>
+        <button
+          type="button"
+          class="btn btn-warning"
+          data-bs-toggle="modal"
+          data-bs-target="#konfirmasiModal"
+          data-action="/ruangan/<%= ruangan.id_ruangan %>/nonaktifkan"
+          data-title="Nonaktifkan Ruangan"
+          data-message="Nonaktifkan ruangan <%= ruangan.kode_ruangan %> (<%= ruangan.nama_ruangan %>)?"
+          data-btn-text="Nonaktifkan"
+          data-btn-class="btn-warning"
+          data-redirect="detail"
+        >
+          <i class="bi bi-slash-circle" aria-hidden="true"></i>
+          <span>Nonaktifkan</span>
+        </button>
+
+        <% if (jumlahAset === 0) { %>
+          <button
+            type="button"
+            class="btn btn-danger"
+            data-bs-toggle="modal"
+            data-bs-target="#konfirmasiModal"
+            data-action="/ruangan/<%= ruangan.id_ruangan %>/hapus"
+            data-title="Hapus Ruangan Permanen"
+            data-message="Yakin ingin menghapus permanen ruangan <%= ruangan.kode_ruangan %> (<%= ruangan.nama_ruangan %>)? Aksi ini tidak dapat dibatalkan."
+            data-btn-text="Hapus Permanen"
+            data-btn-class="btn-danger"
+            data-redirect="index"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+            <span>Hapus</span>
+          </button>
+        <% } %>
+      <% } else { %>
+        <button
+          type="button"
+          class="btn btn-success"
+          data-bs-toggle="modal"
+          data-bs-target="#konfirmasiModal"
+          data-action="/ruangan/<%= ruangan.id_ruangan %>/aktifkan"
+          data-title="Aktifkan Ruangan"
+          data-message="Aktifkan kembali ruangan <%= ruangan.kode_ruangan %> (<%= ruangan.nama_ruangan %>)?"
+          data-btn-text="Aktifkan"
+          data-btn-class="btn-success"
+          data-redirect="detail"
+        >
+          <i class="bi bi-check-circle" aria-hidden="true"></i>
+          <span>Aktifkan</span>
+        </button>
+        <% if (jumlahAset === 0) { %>
+          <button
+            type="button"
+            class="btn btn-danger"
+            data-bs-toggle="modal"
+            data-bs-target="#konfirmasiModal"
+            data-action="/ruangan/<%= ruangan.id_ruangan %>/hapus"
+            data-title="Hapus Ruangan Permanen"
+            data-message="Yakin ingin menghapus permanen ruangan <%= ruangan.kode_ruangan %> (<%= ruangan.nama_ruangan %>)? Aksi ini tidak dapat dibatalkan."
+            data-btn-text="Hapus Permanen"
+            data-btn-class="btn-danger"
+            data-redirect="index"
+          >
+            <i class="bi bi-trash" aria-hidden="true"></i>
+            <span>Hapus</span>
+          </button>
+        <% } %>
+      <% } %>
+    <% } %>
+  </div>
+</div>
+
+<!-- Informasi utama ruangan (satu kartu bersih dengan garis pemisah) -->
+<div class="card card-soft overflow-hidden mb-4">
+  <div class="card-header">
+    <h2 class="card-title-sm">Informasi Ruangan</h2>
+  </div>
+  <div class="card-body p-0">
+    <div class="row g-0">
+      <div class="col-md-3 detail-spec-item detail-spec-item--bordered border-bottom-0">
+        <div class="detail-spec-label">Kode Ruangan</div>
+        <div class="mono-code fs-5"><%= ruangan.kode_ruangan %></div>
+      </div>
+      <div class="col-md-5 detail-spec-item detail-spec-item--bordered border-bottom-0">
+        <div class="detail-spec-label">Nama Ruangan</div>
+        <div class="fw-bold fs-5"><%= ruangan.nama_ruangan %></div>
+      </div>
+      <div class="col-6 col-md-2 detail-spec-item detail-spec-item--bordered border-bottom-0">
+        <div class="detail-spec-label">Status</div>
+        <div>
+          <%- include('../partials/statusBadge', { label: ruangan.status_ruangan }) %>
+        </div>
+      </div>
+      <div class="col-6 col-md-2 detail-spec-item border-bottom-0">
+        <div class="detail-spec-label">Jumlah Aset</div>
+        <div class="fw-bold fs-5 tabular-nums"><%= jumlahAset %></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Daftar aset di ruangan ini -->
+<div class="card table-card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h2 class="card-title-sm">Daftar Aset di Ruangan Ini</h2>
+    <span class="status-pill status-pill--primary"><%= daftarAset.length %> Aset</span>
+  </div>
+  <div class="card-body p-0">
+    <% if (daftarAset.length === 0) { %>
+      <%- include('../partials/emptyState', {
+        icon: 'bi-pc-display',
+        message: 'Belum ada aset di ruangan ini'
+      }) %>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="ps-4">Kode Aset</th>
+              <th>Nama Aset</th>
+              <th>Kategori</th>
+              <th class="text-center">Tahun</th>
+              <th class="text-center">Kondisi</th>
+              <th class="text-center pe-4">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% daftarAset.forEach((aset) => { %>
+              <tr>
+                <td class="ps-4 mono-code text-nowrap">
+                  <a href="/aset/<%= aset.id_aset %>" class="text-decoration-none">
+                    <%= aset.kode_aset %>
+                  </a>
+                </td>
+                <td class="fw-semibold"><%= aset.nama_aset %></td>
+                <td style="color: var(--light-on-surface-variant);"><%= aset.kategori %></td>
+                <td class="text-center tabular-nums"><%= aset.tahun_perolehan %></td>
+                <td class="text-center">
+                  <%- include('../partials/statusBadge', { label: aset.kondisi }) %>
+                </td>
+                <td class="text-center pe-4">
+                  <%- include('../partials/statusBadge', { label: aset.status_aset }) %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<% if (user.role === 'Admin') { %>
+  <%- include('../partials/confirmModal') %>
+<% } %>

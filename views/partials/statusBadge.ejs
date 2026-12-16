@@ -1,0 +1,15 @@
+<%
+  let tone = 'secondary';
+  if (['Aktif', 'Baik', 'Selesai'].includes(label)) {
+    tone = 'success';
+  } else if (['Rusak Ringan', 'Menunggu'].includes(label)) {
+    tone = 'warning';
+  } else if (['Rusak Berat', 'Ditolak', 'Tidak Aktif'].includes(label)) {
+    tone = 'danger';
+  } else if (['Belum Diperiksa', 'Diproses'].includes(label)) {
+    tone = 'info';
+  } else if (label === 'Aktif (Belum Diarsipkan)') {
+    tone = 'primary';
+  }
+%>
+<span class="status-pill status-pill--<%= tone %>"><%= label %></span>

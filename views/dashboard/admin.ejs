@@ -1,0 +1,267 @@
+<%
+  function formatTanggal(tgl) {
+    return new Date(tgl).toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  const totalKondisi = KONDISI_ASET.reduce((acc, k) => acc + (Number(stats.ringkasanKondisi[k]) || 0), 0);
+  const maxKondisi = Math.max(1, ...KONDISI_ASET.map((k) => Number(stats.ringkasanKondisi[k]) || 0));
+  const totalLaporanAktif = STATUS_LAPORAN.reduce((acc, s) => acc + (Number(stats.laporanPerStatus[s]) || 0), 0);
+
+  const jumlahAsetBaik = Number(stats.ringkasanKondisi['Baik']) || 0;
+  const persenBaik = totalKondisi > 0 ? Math.round((jumlahAsetBaik / totalKondisi) * 100) : 0;
+
+  const jmlMenunggu = Number(stats.laporanPerStatus['Menunggu']) || 0;
+  const jmlDiproses = Number(stats.laporanPerStatus['Diproses']) || 0;
+  const jmlSelesai = Number(stats.laporanPerStatus['Selesai']) || 0;
+  const jmlDitolak = Number(stats.laporanPerStatus['Ditolak']) || 0;
+
+  const persenSelesai = totalLaporanAktif > 0 ? Math.round((jmlSelesai / totalLaporanAktif) * 100) : 0;
+  const gaugeArcLength = 220;
+  const gaugeDashOffset = Math.round(gaugeArcLength - (gaugeArcLength * persenSelesai) / 100);
+%>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard Admin</h1>
+    <p class="page-subtitle">
+      Ringkasan inventaris infrastruktur TI dan status laporan kerusakan Fakultas Teknologi Informasi.
+    </p>
+  </div>
+</div>
+
+<!-- Baris 1: Hero Total Aset TI (4 col) + Bar Chart Kondisi Aset (5 col) + Semicircle Gauge Penyelesaian (3 col) -->
+<section aria-label="Metrik Utama" class="row g-3 mb-4 align-items-stretch">
+  <div class="col-12 col-lg-4">
+    <article class="card-stat hero-mesh h-100 d-flex flex-column justify-content-between gap-4 p-4">
+      <div class="d-flex align-items-center justify-content-between gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="stat-icon-circle" aria-hidden="true">
+            <i class="bi bi-pc-display"></i>
+          </span>
+          <span class="stat-label" style="color: #ffffff;">Total Aset TI</span>
+        </div>
+        <a
+          href="/ruangan"
+          class="status-pill text-decoration-none"
+          style="background-color: rgba(15, 47, 69, 0.72); color: #ffffff;"
+          title="Lihat data ruangan"
+        >
+          <%= stats.totalRuangan %> ruangan
+        </a>
+      </div>
+
+      <div>
+        <div class="hero-display-value tabular-nums mb-3"><%= stats.totalAset %></div>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <span class="status-pill" style="background-color: var(--accent-yellow); color: var(--on-accent-yellow);">
+              <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+              <span><%= persenBaik %>% kondisi baik</span>
+            </span>
+            <span style="font-size: 13px; color: rgba(255, 255, 255, 0.85);">
+              <%= jumlahAsetBaik %> perangkat
+            </span>
+          </div>
+          <a href="/aset" class="stat-arrow-link" aria-label="Buka Manajemen Aset TI" title="Buka Manajemen Aset TI">
+            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="col-12 col-md-7 col-lg-5">
+    <article class="card card-soft h-100 p-4 d-flex flex-column justify-content-between gap-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div>
+          <h2 class="card-title-sm">Kondisi Aset TI</h2>
+          <small style="color: var(--light-on-surface-variant);">Distribusi seluruh aset terdaftar</small>
+        </div>
+        <a href="/aset" class="btn btn-outline-secondary btn-sm">Data Aset</a>
+      </div>
+
+      <div class="bar-chart-grid">
+        <% KONDISI_ASET.forEach((kon) => { %>
+          <%
+            const jumlahKon = Number(stats.ringkasanKondisi[kon]) || 0;
+            const tinggiPersen = jumlahKon > 0 ? Math.max(10, Math.round((jumlahKon / maxKondisi) * 100)) : 6;
+            const barClass = kon === 'Baik' ? 'bar-chart-fill--teal'
+              : (kon === 'Rusak Ringan' ? 'bar-chart-fill--warning'
+              : (kon === 'Rusak Berat' ? 'bar-chart-fill--danger' : 'bar-chart-fill--info'));
+          %>
+          <a
+            href="/aset?kondisi=<%= encodeURIComponent(kon) %>"
+            class="bar-chart-col text-decoration-none"
+            title="Lihat aset kondisi <%= kon %>"
+          >
+            <span class="bar-chart-count tabular-nums"><%= jumlahKon %></span>
+            <div class="bar-chart-track">
+              <div class="bar-chart-fill <%= barClass %>" data-progress-height="<%= tinggiPersen %>"></div>
+            </div>
+            <span class="bar-chart-label"><%= kon %></span>
+          </a>
+        <% }) %>
+      </div>
+    </article>
+  </div>
+
+  <div class="col-12 col-md-5 col-lg-3">
+    <article class="card card-soft h-100 p-4 d-flex flex-column justify-content-between align-items-center text-center gap-2">
+      <div class="w-100">
+        <h2 class="card-title-sm text-center" style="font-size: 14.5px;">Tingkat Penyelesaian Laporan</h2>
+      </div>
+
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 180 100" class="w-100 h-100 overflow-visible" aria-hidden="true">
+          <path
+            d="M 20 88 A 70 70 0 0 1 160 88"
+            fill="none"
+            stroke="#ECE9DE"
+            stroke-width="16"
+            stroke-linecap="round"
+          ></path>
+          <path
+            d="M 20 88 A 70 70 0 0 1 160 88"
+            fill="none"
+            stroke="#1f6f8b"
+            stroke-width="16"
+            stroke-linecap="round"
+            stroke-dasharray="<%= gaugeArcLength %>"
+            stroke-dashoffset="<%= gaugeDashOffset %>"
+          ></path>
+        </svg>
+        <span class="gauge-center-value tabular-nums"><%= persenSelesai %>%</span>
+      </div>
+
+      <span style="font-size: 13px; color: var(--light-on-surface-variant);">
+        <%= jmlSelesai %> dari <%= totalLaporanAktif %> laporan terselesaikan
+      </span>
+    </article>
+  </div>
+</section>
+
+<!-- Baris 2: Ringkasan Status Laporan Aktif (Strip Horizontal 4 Kolom persis Stitch) -->
+<section aria-label="Ringkasan Status Laporan" class="mb-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2 px-1">
+    <div>
+      <h2 class="card-title-sm">Ringkasan Laporan per Status</h2>
+      <small style="color: var(--light-on-surface-variant);">Tidak termasuk laporan yang diarsipkan</small>
+    </div>
+    <a href="/laporan" class="small fw-semibold text-decoration-none" style="color: var(--accent-teal);">
+      Kelola Laporan
+    </a>
+  </div>
+
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-5 g-3">
+    <% STATUS_LAPORAN.forEach((st) => { %>
+      <%
+        const jml = Number(stats.laporanPerStatus[st]) || 0;
+        const pct = totalLaporanAktif > 0 ? Math.round((jml / totalLaporanAktif) * 100) : 0;
+        let cardTone = 'kpi-formal-card--info';
+        let fillTone = 'mini-progress-fill--info';
+        let valColor = 'var(--on-info-container)';
+        if (st === 'Menunggu') {
+          cardTone = 'kpi-formal-card--warning';
+          fillTone = 'mini-progress-fill--warning';
+          valColor = 'var(--on-warning-container)';
+        } else if (st === 'Selesai') {
+          cardTone = 'kpi-formal-card--success';
+          fillTone = 'mini-progress-fill--success';
+          valColor = 'var(--on-success-container)';
+        } else if (st === 'Ditolak') {
+          cardTone = 'kpi-formal-card--danger';
+          fillTone = 'mini-progress-fill--danger';
+          valColor = 'var(--light-on-error-container)';
+        } else if (st === 'Dibatalkan') {
+          cardTone = 'kpi-formal-card--secondary';
+          fillTone = 'mini-progress-fill--secondary';
+          valColor = 'var(--light-on-surface-variant)';
+        }
+      %>
+      <div class="col">
+        <a href="/laporan?status=<%= encodeURIComponent(st) %>" class="kpi-formal-card <%= cardTone %> h-100">
+          <div class="d-flex justify-content-between align-items-baseline gap-2">
+            <span class="kpi-formal-label"><%= st %></span>
+            <span class="kpi-formal-meta tabular-nums"><%= pct %>% dari aktif</span>
+          </div>
+          <div class="d-flex align-items-baseline gap-2">
+            <span class="kpi-formal-value tabular-nums"><%= jml %></span>
+            <span style="font-size: 12.5px; color: var(--light-on-surface-variant);">laporan</span>
+          </div>
+          <div class="mini-progress-track" style="height: 6px;" aria-hidden="true">
+            <div class="mini-progress-fill <%= fillTone %>" data-progress-width="<%= pct %>"></div>
+          </div>
+        </a>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<!-- Baris 3: Tabel 5 Laporan Terbaru -->
+<div class="card table-card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h2 class="card-title-sm">5 Laporan Kerusakan Terbaru</h2>
+    <a href="/laporan" class="btn btn-outline-secondary btn-sm">Lihat Semua</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th class="ps-4">Kode</th>
+            <th>Tanggal</th>
+            <th>Aset TI</th>
+            <th>Pelapor</th>
+            <th class="text-center">Status</th>
+            <th class="col-aksi text-center pe-4">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (stats.laporanTerbaru.length === 0) { %>
+            <tr>
+              <td colspan="6" class="p-0">
+                <%- include('../partials/emptyState', {
+                  icon: 'bi-journal-check',
+                  message: 'Belum ada laporan kerusakan aktif.'
+                }) %>
+              </td>
+            </tr>
+          <% } else { %>
+            <% stats.laporanTerbaru.forEach((l) => { %>
+              <tr>
+                <td class="ps-4 mono-code text-nowrap"><%= l.kode_laporan %></td>
+                <td class="small tabular-nums text-nowrap" style="color: var(--light-on-surface-variant);">
+                  <%= formatTanggal(l.tanggal_laporan) %>
+                </td>
+                <td>
+                  <div class="fw-semibold"><%= l.nama_aset %></div>
+                  <div class="mono-code" style="font-size: 12px;"><%= l.kode_aset %></div>
+                </td>
+                <td class="small" style="color: var(--light-on-surface-variant);">
+                  <%= l.nama_unit || l.username %>
+                </td>
+                <td class="text-center">
+                  <%- include('../partials/statusBadge', { label: l.status_laporan }) %>
+                </td>
+                <td class="col-aksi pe-4">
+                  <div class="aksi-group">
+                    <a href="/laporan/<%= l.id_laporan %>" class="btn-table-action" title="Detail">
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                      <span>Detail</span>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

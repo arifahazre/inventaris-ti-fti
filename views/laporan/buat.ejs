@@ -1,0 +1,161 @@
+<%
+  const kembaliUrl = user.role === 'Admin' ? '/laporan' : '/laporan/saya';
+  const findErr = (field) => (errors || []).find((e) => e.path === field);
+  const errAset = findErr('id_aset');
+  const errDeskripsi = findErr('deskripsi_kerusakan');
+%>
+
+<%- include('../partials/pageHeader', {
+  headerTitle: 'Buat Laporan Kerusakan',
+  headerSubtitle: 'Laporkan kerusakan perangkat TI yang berstatus Aktif agar dapat ditindaklanjuti oleh Admin.',
+  actionUrl: kembaliUrl,
+  actionLabel: 'Kembali',
+  actionIcon: 'bi-arrow-left',
+  actionClass: 'btn-outline-secondary'
+}) %>
+
+<div class="row g-4 align-items-stretch">
+  <div class="col-12 col-lg-8">
+    <div class="card card-soft w-100 h-100">
+      <div class="card-body p-4">
+        <% if (errors && errors.length > 0) { %>
+          <div class="alert alert-danger alert-flash py-2 mb-3" role="alert">
+            <i class="bi bi-exclamation-circle-fill mt-1 flex-shrink-0" aria-hidden="true"></i>
+            <ul class="mb-0 ps-3 small">
+              <% errors.forEach((err) => { %>
+                <li><%= err.msg %></li>
+              <% }) %>
+            </ul>
+          </div>
+        <% } %>
+
+        <form action="/laporan/buat" method="POST" novalidate>
+          <div class="mb-3">
+            <label class="form-label">Pelapor</label>
+            <input
+              type="text"
+              class="form-control"
+              value="<%= user.nama_unit || user.username %>"
+              readonly
+              disabled
+            />
+            <div class="form-text">
+              Identitas pelapor diambil otomatis dari akun yang sedang login.
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="id_aset" class="form-label">
+              Aset TI (Hanya Aset Aktif) <span class="text-danger">*</span>
+            </label>
+            <select id="id_aset" name="id_aset" class="form-select <%= errAset ? 'is-invalid' : '' %>" required>
+              <option value="">-- Pilih Aset TI --</option>
+              <%
+                const urutanKategori = (typeof KATEGORI_ASET !== 'undefined' && Array.isArray(KATEGORI_ASET))
+                  ? [...KATEGORI_ASET]
+                  : [];
+                const asetPerKategori = new Map();
+                daftarAset.forEach((a) => {
+                  const kat = a.kategori || 'Lainnya';
+                  if (!asetPerKategori.has(kat)) {
+                    asetPerKategori.set(kat, []);
+                    if (!urutanKategori.includes(kat)) urutanKategori.push(kat);
+                  }
+                  asetPerKategori.get(kat).push(a);
+                });
+              %>
+              <% urutanKategori.forEach((kat) => { %>
+                <% const daftarKat = asetPerKategori.get(kat); %>
+                <% if (daftarKat && daftarKat.length > 0) { %>
+                  <optgroup label="<%= kat %>">
+                    <% daftarKat.forEach((a) => { %>
+                      <option value="<%= a.id_aset %>" <%= String(oldInput.id_aset) === String(a.id_aset) ? 'selected' : '' %>>
+                        <%= a.kode_aset %> - <%= a.nama_aset %> (<%= a.kode_ruangan %> - <%= a.nama_ruangan %>)
+                      </option>
+                    <% }) %>
+                  </optgroup>
+                <% } %>
+              <% }) %>
+            </select>
+            <% if (errAset) { %>
+              <div class="invalid-feedback d-flex align-items-center gap-1">
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                <span><%= errAset.msg %></span>
+              </div>
+            <% } %>
+          </div>
+
+          <div class="mb-4">
+            <label for="deskripsi_kerusakan" class="form-label">
+              Deskripsi Kerusakan <span class="text-danger">*</span>
+            </label>
+            <textarea
+              id="deskripsi_kerusakan"
+              name="deskripsi_kerusakan"
+              class="form-control <%= errDeskripsi ? 'is-invalid' : '' %>"
+              rows="5"
+              minlength="10"
+              maxlength="1000"
+              placeholder="Jelaskan gejala atau kerusakan perangkat secara jelas (minimal 10 karakter)..."
+              required
+            ><%= oldInput.deskripsi_kerusakan %></textarea>
+            <% if (errDeskripsi) { %>
+              <div class="invalid-feedback d-flex align-items-center gap-1">
+                <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                <span><%= errDeskripsi.msg %></span>
+              </div>
+            <% } %>
+            <div class="form-text">
+              Minimal 10 karakter dan maksimal 1000 karakter.
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-accent-yellow px-4">
+              <i class="bi bi-send" aria-hidden="true"></i>
+              <span>Kirim Laporan</span>
+            </button>
+            <a href="<%= kembaliUrl %>" class="btn btn-outline-secondary">Batal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <aside class="card card-soft h-100" aria-label="Panduan Pelaporan">
+      <div class="card-body p-4 d-flex flex-column gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="kpi-icon-badge kpi-icon-badge--teal" aria-hidden="true">
+            <i class="bi bi-info-circle"></i>
+          </span>
+          <div>
+            <h2 class="card-title-sm">Panduan Pelaporan</h2>
+            <small style="color: var(--light-on-surface-variant);">Ketentuan pengiriman laporan kerusakan</small>
+          </div>
+        </div>
+
+        <div class="summary-tile d-flex flex-column gap-2" style="font-size: 13.5px;">
+          <div class="fw-semibold" style="color: var(--light-on-surface);">1. Pilih Perangkat Aktif</div>
+          <p class="mb-0" style="color: var(--light-on-surface-variant);">
+            Hanya aset TI berstatus <strong>Aktif</strong> yang dapat dilaporkan. Pastikan kode dan ruangan perangkat sudah sesuai.
+          </p>
+        </div>
+
+        <div class="summary-tile d-flex flex-column gap-2" style="font-size: 13.5px;">
+          <div class="fw-semibold" style="color: var(--light-on-surface);">2. Jelaskan Gejala Kerusakan</div>
+          <p class="mb-0" style="color: var(--light-on-surface-variant);">
+            Tuliskan kronologi atau gejala kerusakan secara spesifik (minimal 10 karakter) agar mudah diperiksa oleh Admin.
+          </p>
+        </div>
+
+        <div class="summary-tile d-flex flex-column gap-2" style="font-size: 13.5px;">
+          <div class="fw-semibold" style="color: var(--light-on-surface);">3. Alur Tindak Lanjut</div>
+          <p class="mb-0" style="color: var(--light-on-surface-variant);">
+            Laporan baru berstatus <strong>Menunggu</strong>, lalu ditindaklanjuti menjadi <strong>Diproses</strong> hingga <strong>Selesai</strong> atau <strong>Ditolak</strong>. Pantau perkembangannya di menu Laporan Kerusakan Saya.
+          </p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

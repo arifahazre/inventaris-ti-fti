@@ -1,0 +1,31 @@
+<header class="top-navbar">
+  <div class="d-flex align-items-center gap-3 min-w-0">
+    <!-- Tombol buka/tutup drawer sidebar pada layar < 992px -->
+    <button
+      id="sidebarToggle"
+      class="btn-icon-circle d-lg-none"
+      type="button"
+      aria-label="Toggle Menu"
+      aria-controls="appSidebar"
+      aria-expanded="false"
+    >
+      <i class="bi bi-list fs-5" aria-hidden="true"></i>
+    </button>
+    <span class="navbar-page-title text-truncate">
+      Sistem Informasi Inventaris Infrastruktur TI FTI UNAND
+    </span>
+  </div>
+
+  <% if (user) { %>
+    <% const navInisial = (user.username || 'U').charAt(0).toUpperCase(); %>
+    <div class="navbar-user-pill">
+      <span class="navbar-user-avatar" aria-hidden="true"><%= navInisial %></span>
+      <span class="navbar-user-name d-none d-sm-inline">
+        <%= user.role === 'Admin' ? user.username : (user.nama_unit || user.username) %>
+      </span>
+      <span class="navbar-role-tag <%= user.role === 'Admin' ? 'navbar-role-tag--admin' : '' %>">
+        <%= user.role %>
+      </span>
+    </div>
+  <% } %>
+</header>

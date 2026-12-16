@@ -1,0 +1,355 @@
+<%
+  function infoTombolTransisi(statusTujuan) {
+    if (statusTujuan === 'Diproses') {
+      return { label: 'Proses', itemClass: 'aksi-dropdown-item--info', modalBtnClass: 'btn-info', icon: 'bi-tools' };
+    }
+    if (statusTujuan === 'Selesai') {
+      return { label: 'Selesai', itemClass: 'aksi-dropdown-item--success', modalBtnClass: 'btn-success', icon: 'bi-check-circle' };
+    }
+    return { label: 'Tolak', itemClass: 'aksi-dropdown-item--danger', modalBtnClass: 'btn-danger', icon: 'bi-x-circle' };
+  }
+
+  function formatTanggal(tgl) {
+    return new Date(tgl).toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  const formAction = isAdminView ? '/laporan' : '/laporan/saya';
+  const adaFilter = Boolean(filters.q || filters.status || (isAdminView && (filters.idUser || filters.arsip)));
+%>
+
+<%- include('../partials/pageHeader', {
+  headerTitle: isAdminView ? 'Manajemen Laporan Kerusakan' : 'Laporan Kerusakan Saya',
+  headerSubtitle: isAdminView
+    ? 'Pantau dan tindak lanjuti laporan kerusakan infrastruktur TI dari seluruh unit.'
+    : 'Daftar laporan kerusakan yang dikirim oleh unit Anda.',
+  actionUrl: null,
+  actionLabel: 'Buat Laporan Kerusakan',
+  actionIcon: 'bi-plus-lg'
+}) %>
+
+<!-- Card Filter -->
+<div class="card card-soft mb-4">
+  <div class="card-body">
+    <form action="<%= formAction %>" method="GET" class="row g-3 align-items-end">
+      <div class="col-12 col-md-6 <%= isAdminView ? 'col-lg-4' : 'col-lg-6' %>">
+        <label for="q" class="form-label mb-1">Cari Laporan</label>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+          <input
+            type="text"
+            id="q"
+            name="q"
+            class="form-control"
+            placeholder="Kode laporan, kode aset, atau nama aset..."
+            value="<%= filters.q || '' %>"
+          />
+        </div>
+      </div>
+
+      <div class="col-6 col-md-3 <%= isAdminView ? 'col-lg-2' : 'col-lg-3' %>">
+        <label for="status" class="form-label mb-1">Status Laporan</label>
+        <select id="status" name="status" class="form-select form-select-sm">
+          <option value="">Semua Status</option>
+          <% STATUS_LAPORAN.forEach((st) => { %>
+            <option value="<%= st %>" <%= filters.status === st ? 'selected' : '' %>><%= st %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <% if (isAdminView) { %>
+        <div class="col-6 col-md-3 col-lg-3">
+          <label for="pelapor" class="form-label mb-1">Unit / Pelapor</label>
+          <select id="pelapor" name="pelapor" class="form-select form-select-sm">
+            <option value="">Semua Pelapor</option>
+            <% daftarPelapor.forEach((u) => { %>
+              <option value="<%= u.id_user %>" <%= filters.idUser === String(u.id_user) ? 'selected' : '' %>>
+                <%= u.nama_unit || u.username %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+      <% } %>
+
+      <div class="<%= isAdminView ? 'col-12 pt-1' : 'col-12 col-md-auto' %> d-flex flex-wrap align-items-center gap-2">
+        <% if (isAdminView) { %>
+          <div class="form-check me-2 mb-0">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              id="arsip"
+              name="arsip"
+              value="1"
+              <%= filters.arsip ? 'checked' : '' %>
+            />
+            <label class="form-check-label small" for="arsip">
+              Tampilkan arsip
+            </label>
+          </div>
+        <% } %>
+
+        <button type="submit" class="btn btn-primary-custom btn-sm">
+          <i class="bi bi-funnel" aria-hidden="true"></i>
+          <span>Terapkan</span>
+        </button>
+
+        <% if (adaFilter) { %>
+          <a href="<%= formAction %>" class="btn btn-outline-secondary btn-sm">Reset</a>
+        <% } %>
+
+        <% if (isAdminView) { %>
+          <a
+            href="/laporan/export<%= filterQuery ? '?' + filterQuery.substring(1) : '' %>"
+            class="btn btn-outline-success btn-sm ms-auto"
+            title="Unduh data sesuai filter yang sedang diterapkan"
+          >
+            <i class="bi bi-file-earmark-excel" aria-hidden="true"></i>
+            <span>Ekspor Excel</span>
+          </a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Informasi ketika menampilkan arsip -->
+<% if (isAdminView && filters.arsip) { %>
+  <div class="alert alert-secondary alert-flash py-2 small mb-3">
+    <i class="bi bi-archive mt-1 flex-shrink-0" aria-hidden="true"></i>
+    <div>
+      Sedang menampilkan <strong>laporan yang sudah diarsipkan</strong>.
+      Laporan arsip tidak memiliki aksi lanjutan.
+    </div>
+  </div>
+<% } %>
+
+<!-- Card Daftar Laporan -->
+<div class="card table-card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h2 class="card-title-sm">Daftar Laporan Kerusakan</h2>
+      <small style="color: var(--light-on-surface-variant);">
+        <%= isAdminView ? 'Daftar laporan kerusakan dari seluruh unit FTI.' : 'Riwayat laporan kerusakan dari unit Anda.' %>
+      </small>
+    </div>
+    <span class="status-pill status-pill--primary">
+      <%= pagination.totalData %> Laporan
+    </span>
+  </div>
+
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th class="text-center ps-4" style="width: 60px;">No</th>
+            <th class="text-center" style="width: 110px;">Kode</th>
+            <th class="text-center" style="width: 160px;">Tanggal</th>
+            <th style="min-width: 230px;">Aset TI</th>
+            <% if (isAdminView) { %>
+              <th style="min-width: 160px;">Pelapor</th>
+            <% } %>
+            <th class="text-center" style="width: 150px;">Status</th>
+            <th style="width: 128px;" class="col-aksi text-center pe-4">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (daftarLaporan.length === 0) { %>
+            <tr>
+              <td colspan="<%= isAdminView ? 7 : 6 %>" class="p-0">
+                <%- include('../partials/emptyState', {
+                  icon: 'bi-journal-x',
+                  message: adaFilter ? 'Tidak ada laporan yang cocok dengan filter.' : 'Belum ada laporan kerusakan.'
+                }) %>
+              </td>
+            </tr>
+          <% } else { %>
+            <% daftarLaporan.forEach((l, index) => { %>
+              <%
+                const nomorUrut = (pagination.page - 1) * pagination.limit + index + 1;
+                const transisiList = TRANSISI_STATUS_LAPORAN[l.status_laporan] || [];
+                const bolehArsip = STATUS_LAPORAN_BOLEH_ARSIP.includes(l.status_laporan);
+              %>
+              <tr>
+                <td class="text-center ps-4 tabular-nums" style="color: var(--light-on-surface-variant);">
+                  <%= nomorUrut %>
+                </td>
+                <td class="text-center mono-code text-nowrap">
+                  <%= l.kode_laporan %>
+                </td>
+                <td class="text-center small tabular-nums text-nowrap" style="color: var(--light-on-surface-variant);">
+                  <%= formatTanggal(l.tanggal_laporan) %>
+                </td>
+                <td>
+                  <div class="fw-semibold"><%= l.nama_aset %></div>
+                  <div style="font-size: 12px; color: var(--light-on-surface-variant);">
+                    <span class="mono-code" style="font-size: 12px;"><%= l.kode_aset %></span> | <%= l.kode_ruangan %> - <%= l.nama_ruangan %>
+                  </div>
+                </td>
+                <% if (isAdminView) { %>
+                  <td class="small fw-medium" style="color: var(--light-on-surface-variant);">
+                    <%= l.nama_unit || l.username %>
+                  </td>
+                <% } %>
+                <td class="text-center">
+                  <div class="d-inline-flex flex-column gap-1 align-items-center">
+                    <%- include('../partials/statusBadge', { label: l.status_laporan }) %>
+                    <% if (l.is_deleted === 1) { %>
+                      <%- include('../partials/statusBadge', { label: 'Arsip' }) %>
+                    <% } %>
+                  </div>
+                </td>
+                <td class="col-aksi col-aksi--centered pe-4">
+                  <%
+                    const adaAksiAdmin = isAdminView && l.is_deleted === 0 && (transisiList.length > 0 || bolehArsip);
+                    const bolehBatalUser = !isAdminView && l.is_deleted === 0 && l.status_laporan === 'Menunggu';
+                  %>
+                  <% if (adaAksiAdmin || bolehBatalUser) { %>
+                    <div class="dropdown d-inline-block">
+                      <button
+                        type="button"
+                        class="btn-table-action btn-table-action--dropdown dropdown-toggle"
+                        data-bs-toggle="dropdown"
+                        data-bs-popper-config='{"strategy":"fixed"}'
+                        aria-expanded="false"
+                        aria-label="Pilih aksi untuk <%= l.kode_laporan %>"
+                      >
+                        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                        <span>Aksi</span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-menu-end aksi-dropdown-menu">
+                        <li>
+                          <a href="/laporan/<%= l.id_laporan %>" class="dropdown-item aksi-dropdown-item">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                            <span>Detail</span>
+                          </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1" /></li>
+
+                        <% if (adaAksiAdmin) { %>
+                          <% transisiList.forEach((tujuan) => { %>
+                            <% const cfg = infoTombolTransisi(tujuan); %>
+                            <li>
+                              <button
+                                type="button"
+                                class="dropdown-item aksi-dropdown-item <%= cfg.itemClass %>"
+                                data-bs-toggle="modal"
+                                data-bs-target="#konfirmasiModal"
+                                data-action="/laporan/<%= l.id_laporan %>/status"
+                                data-status-baru="<%= tujuan %>"
+                                data-title="Ubah Status Laporan"
+                                data-message="Ubah status laporan <%= l.kode_laporan %> dari <%= l.status_laporan %> menjadi <%= tujuan %>?"
+                                data-btn-text="<%= cfg.label %>"
+                                data-btn-class="<%= cfg.modalBtnClass %>"
+                                data-redirect="index"
+                              >
+                                <i class="bi <%= cfg.icon %>" aria-hidden="true"></i>
+                                <span><%= cfg.label %></span>
+                              </button>
+                            </li>
+                          <% }) %>
+
+                          <% if (bolehArsip) { %>
+                            <li>
+                              <button
+                                type="button"
+                                class="dropdown-item aksi-dropdown-item aksi-dropdown-item--muted"
+                                data-bs-toggle="modal"
+                                data-bs-target="#konfirmasiModal"
+                                data-action="/laporan/<%= l.id_laporan %>/arsip"
+                                data-status-baru=""
+                                data-title="Arsipkan Laporan"
+                                data-message="Arsipkan laporan <%= l.kode_laporan %>? Laporan arsip akan disembunyikan dari daftar aktif."
+                                data-btn-text="Arsipkan"
+                                data-btn-class="btn-secondary"
+                                data-redirect="index"
+                              >
+                                <i class="bi bi-archive" aria-hidden="true"></i>
+                                <span>Arsipkan</span>
+                              </button>
+                            </li>
+                          <% } %>
+                        <% } %>
+
+                        <% if (bolehBatalUser) { %>
+                          <li>
+                            <button
+                              type="button"
+                              class="dropdown-item aksi-dropdown-item aksi-dropdown-item--danger"
+                              data-bs-toggle="modal"
+                              data-bs-target="#konfirmasiModal"
+                              data-action="/laporan/<%= l.id_laporan %>/batal"
+                              data-status-baru=""
+                              data-title="Batalkan Laporan"
+                              data-message="Batalkan laporan <%= l.kode_laporan %>? Laporan yang dibatalkan tidak akan diproses oleh Admin."
+                              data-btn-text="Batalkan Laporan"
+                              data-btn-class="btn-danger"
+                              data-redirect="index"
+                              data-need-alasan="1"
+                            >
+                              <i class="bi bi-x-circle" aria-hidden="true"></i>
+                              <span>Batalkan</span>
+                            </button>
+                          </li>
+                        <% } %>
+                      </ul>
+                    </div>
+                  <% } else { %>
+                    <a href="/laporan/<%= l.id_laporan %>" class="btn-table-action" title="Detail">
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                      <span>Detail</span>
+                    </a>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer Pagination -->
+  <% if (pagination.totalData > 0) { %>
+    <%
+      const mulai = (pagination.page - 1) * pagination.limit + 1;
+      const akhir = Math.min(pagination.page * pagination.limit, pagination.totalData);
+    %>
+    <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <small style="color: var(--light-on-surface-variant);">
+        Menampilkan <strong><%= mulai %> sampai <%= akhir %></strong> dari <strong><%= pagination.totalData %></strong> laporan
+      </small>
+
+      <% if (pagination.totalPages > 1) { %>
+        <nav aria-label="Navigasi halaman laporan">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+              <a class="page-link" href="<%= formAction %>?page=<%= pagination.page - 1 %><%= filterQuery %>">
+                Sebelumnya
+              </a>
+            </li>
+
+            <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+              <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
+                <a class="page-link" href="<%= formAction %>?page=<%= p %><%= filterQuery %>"><%= p %></a>
+              </li>
+            <% } %>
+
+            <li class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
+              <a class="page-link" href="<%= formAction %>?page=<%= pagination.page + 1 %><%= filterQuery %>">
+                Berikutnya
+              </a>
+            </li>
+          </ul>
+        </nav>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/confirmModal') %>

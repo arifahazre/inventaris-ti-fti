@@ -1,0 +1,300 @@
+<%
+  const isAdmin = user.role === 'Admin';
+  const adaFilter = Boolean(filters.q || filters.kategori || (isAdmin && filters.ruangan) || filters.kondisi || filters.status);
+%>
+
+<%- include('../partials/pageHeader', {
+  headerTitle: isAdmin ? 'Manajemen Aset TI' : 'Data Aset TI',
+  headerSubtitle: isAdmin
+    ? 'Daftar perangkat infrastruktur TI yang tercatat di Fakultas Teknologi Informasi Universitas Andalas.'
+    : `Daftar perangkat infrastruktur TI pada unit ${user.nama_unit || user.username}.`,
+  actionUrl: isAdmin ? '/aset/tambah' : null,
+  actionLabel: 'Tambah Aset TI',
+  actionIcon: 'bi-plus-lg'
+}) %>
+
+<!-- Form pencarian dan filter dropdown -->
+<div class="card card-soft mb-4">
+  <div class="card-body">
+    <form action="/aset" method="GET" class="row g-3 align-items-end">
+      <div class="col-12 col-md-6 <%= isAdmin ? 'col-xl-3' : 'col-xl-4' %>">
+        <label for="q" class="form-label mb-1">Cari Kode / Nama</label>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+          <input
+            type="text"
+            id="q"
+            name="q"
+            class="form-control"
+            placeholder="AST-0001 atau nama..."
+            value="<%= filters.q %>"
+          />
+        </div>
+      </div>
+
+      <div class="col-6 col-md-6 <%= isAdmin ? 'col-xl-2' : 'col-xl-3' %>">
+        <label for="kategori" class="form-label mb-1">Kategori</label>
+        <select id="kategori" name="kategori" class="form-select form-select-sm">
+          <option value="">Semua Kategori</option>
+          <% KATEGORI_ASET.forEach((kat) => { %>
+            <option value="<%= kat %>" <%= filters.kategori === kat ? 'selected' : '' %>><%= kat %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <% if (isAdmin) { %>
+        <div class="col-6 col-md-4 col-xl-3">
+          <label for="ruangan" class="form-label mb-1">Ruangan</label>
+          <select id="ruangan" name="ruangan" class="form-select form-select-sm">
+            <option value="">Semua Ruangan</option>
+            <% daftarRuangan.forEach((r) => { %>
+              <option value="<%= r.id_ruangan %>" <%= filters.ruangan === String(r.id_ruangan) ? 'selected' : '' %>>
+                <%= r.kode_ruangan %> - <%= r.nama_ruangan %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+      <% } %>
+
+      <div class="col-6 col-md-4 <%= isAdmin ? 'col-xl-2' : 'col-xl-3' %>">
+        <label for="kondisi" class="form-label mb-1">Kondisi</label>
+        <select id="kondisi" name="kondisi" class="form-select form-select-sm">
+          <option value="">Semua Kondisi</option>
+          <% KONDISI_ASET.forEach((kon) => { %>
+            <option value="<%= kon %>" <%= filters.kondisi === kon ? 'selected' : '' %>><%= kon %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="col-6 col-md-4 col-xl-2">
+        <label for="status" class="form-label mb-1">Status</label>
+        <select id="status" name="status" class="form-select form-select-sm">
+          <option value="">Semua Status</option>
+          <% STATUS_ASET.forEach((st) => { %>
+            <option value="<%= st %>" <%= filters.status === st ? 'selected' : '' %>><%= st %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="col-12 d-flex flex-wrap align-items-center gap-2 pt-1">
+        <button type="submit" class="btn btn-primary-custom btn-sm">
+          <i class="bi bi-funnel" aria-hidden="true"></i>
+          <span>Terapkan Filter</span>
+        </button>
+        <% if (adaFilter) { %>
+          <a href="/aset" class="btn btn-outline-secondary btn-sm">Reset</a>
+        <% } %>
+        <% if (user.role === 'Admin') { %>
+          <a
+            href="/aset/export<%= filterQuery ? '?' + filterQuery.substring(1) : '' %>"
+            class="btn btn-outline-success btn-sm ms-auto"
+            title="Unduh data sesuai filter yang sedang diterapkan"
+          >
+            <i class="bi bi-file-earmark-excel" aria-hidden="true"></i>
+            <span>Ekspor Excel</span>
+          </a>
+        <% } %>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tabel daftar aset -->
+<div class="card table-card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0 aset-table">
+        <thead>
+          <tr>
+            <th style="width: 60px;" class="text-center ps-4">No</th>
+            <th style="min-width: 240px;">Nama Aset</th>
+            <th style="min-width: 190px;">Ruangan</th>
+            <th style="width: 90px;" class="text-center">Tahun</th>
+            <th style="width: 145px;" class="text-center">Kondisi</th>
+            <th style="width: 135px;" class="text-center">Status</th>
+            <th style="width: 230px;" class="col-aksi text-center pe-4">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (daftarAset.length === 0) { %>
+            <tr>
+              <td colspan="7" class="p-0">
+                <%- include('../partials/emptyState', {
+                  icon: 'bi-pc-display',
+                  message: adaFilter
+                    ? 'Tidak ada aset yang sesuai dengan pencarian atau filter.'
+                    : 'Belum ada data aset TI.'
+                }) %>
+              </td>
+            </tr>
+          <% } else { %>
+            <% daftarAset.forEach((a, index) => { %>
+              <% const nomorUrut = (pagination.page - 1) * pagination.limit + index + 1; %>
+              <% const jumlahLaporan = Number(a.jumlah_laporan) || 0; %>
+              <tr>
+                <td class="text-center ps-4 tabular-nums" style="color: var(--light-on-surface-variant);">
+                  <%= nomorUrut %>
+                </td>
+                <td>
+                  <div class="fw-semibold"><%= a.nama_aset %></div>
+                  <div style="font-size: 12px; color: var(--light-on-surface-variant);">
+                    <span class="mono-code" style="font-size: 12px;"><%= a.kode_aset %></span> | <%= a.kategori %>
+                    <% if (jumlahLaporan > 0) { %>
+                      | <a href="/aset/<%= a.id_aset %>#riwayat-laporan" class="text-decoration-none fw-semibold" style="color: var(--accent-teal);">
+                        <%= jumlahLaporan %> laporan
+                      </a>
+                    <% } %>
+                  </div>
+                </td>
+                <td>
+                  <div class="mono-code" style="font-size: 12.5px;"><%= a.kode_ruangan %></div>
+                  <div style="font-size: 12.5px; color: var(--light-on-surface-variant);">
+                    <%= a.nama_ruangan %>
+                  </div>
+                </td>
+                <td class="text-center tabular-nums fw-medium">
+                  <%= a.tahun_perolehan %>
+                </td>
+                <td class="text-center">
+                  <%- include('../partials/statusBadge', { label: a.kondisi }) %>
+                </td>
+                <td class="text-center">
+                  <%- include('../partials/statusBadge', { label: a.status_aset }) %>
+                </td>
+                <td class="col-aksi text-center pe-4">
+                  <div class="aksi-group">
+                    <a href="/aset/<%= a.id_aset %>" class="btn-table-action" title="Detail">
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                      <span>Detail</span>
+                    </a>
+
+                    <% if (user.role === 'Admin') { %>
+                      <a href="/aset/<%= a.id_aset %>/edit" class="btn-table-action" title="Edit">
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                        <span>Edit</span>
+                      </a>
+
+                      <% if (a.status_aset === 'Aktif') { %>
+                        <% if (jumlahLaporan === 0) { %>
+                          <button
+                            type="button"
+                            class="btn-table-action btn-table-action--danger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#konfirmasiModal"
+                            data-action="/aset/<%= a.id_aset %>/hapus"
+                            data-title="Hapus Aset Permanen"
+                            data-message="Yakin ingin menghapus permanen aset <%= a.kode_aset %> (<%= a.nama_aset %>)? Aksi ini tidak dapat dibatalkan."
+                            data-btn-text="Hapus Permanen"
+                            data-btn-class="btn-danger"
+                            data-redirect="index"
+                            title="Hapus"
+                          >
+                            <i class="bi bi-trash" aria-hidden="true"></i>
+                            <span>Hapus</span>
+                          </button>
+                        <% } else { %>
+                          <button
+                            type="button"
+                            class="btn-table-action btn-table-action--warning"
+                            data-bs-toggle="modal"
+                            data-bs-target="#konfirmasiModal"
+                            data-action="/aset/<%= a.id_aset %>/nonaktifkan"
+                            data-title="Nonaktifkan Aset"
+                            data-message="Nonaktifkan aset <%= a.kode_aset %> (<%= a.nama_aset %>)?"
+                            data-btn-text="Nonaktifkan"
+                            data-btn-class="btn-warning"
+                            data-redirect="index"
+                            title="Nonaktifkan"
+                          >
+                            <i class="bi bi-slash-circle" aria-hidden="true"></i>
+                            <span>Nonaktifkan</span>
+                          </button>
+                        <% } %>
+                      <% } else { %>
+                        <button
+                          type="button"
+                          class="btn-table-action btn-table-action--success"
+                          data-bs-toggle="modal"
+                          data-bs-target="#konfirmasiModal"
+                          data-action="/aset/<%= a.id_aset %>/aktifkan"
+                          data-title="Aktifkan Aset"
+                          data-message="Aktifkan kembali aset <%= a.kode_aset %> (<%= a.nama_aset %>)?"
+                          data-btn-text="Aktifkan"
+                          data-btn-class="btn-success"
+                          data-redirect="index"
+                          title="Aktifkan"
+                        >
+                          <i class="bi bi-check-circle" aria-hidden="true"></i>
+                          <span>Aktifkan</span>
+                        </button>
+                        <% if (jumlahLaporan === 0) { %>
+                          <button
+                            type="button"
+                            class="btn-table-action btn-table-action--danger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#konfirmasiModal"
+                            data-action="/aset/<%= a.id_aset %>/hapus"
+                            data-title="Hapus Aset Permanen"
+                            data-message="Yakin ingin menghapus permanen aset <%= a.kode_aset %> (<%= a.nama_aset %>)? Aksi ini tidak dapat dibatalkan."
+                            data-btn-text="Hapus Permanen"
+                            data-btn-class="btn-danger"
+                            data-redirect="index"
+                            title="Hapus"
+                          >
+                            <i class="bi bi-trash" aria-hidden="true"></i>
+                            <span>Hapus</span>
+                          </button>
+                        <% } %>
+                      <% } %>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Footer pagination -->
+  <% if (pagination.totalData > 0) { %>
+    <%
+      const mulai = (pagination.page - 1) * pagination.limit + 1;
+      const akhir = Math.min(pagination.page * pagination.limit, pagination.totalData);
+    %>
+    <div class="card-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <small style="color: var(--light-on-surface-variant);">
+        Menampilkan <%= mulai %> sampai <%= akhir %> dari <%= pagination.totalData %> aset
+      </small>
+
+      <% if (pagination.totalPages > 1) { %>
+        <nav aria-label="Navigasi halaman aset">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+              <a class="page-link" href="/aset?page=<%= pagination.page - 1 %><%= filterQuery %>">
+                Sebelumnya
+              </a>
+            </li>
+
+            <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+              <li class="page-item <%= p === pagination.page ? 'active' : '' %>">
+                <a class="page-link" href="/aset?page=<%= p %><%= filterQuery %>"><%= p %></a>
+              </li>
+            <% } %>
+
+            <li class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
+              <a class="page-link" href="/aset?page=<%= pagination.page + 1 %><%= filterQuery %>">
+                Berikutnya
+              </a>
+            </li>
+          </ul>
+        </nav>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<% if (user.role === 'Admin') { %>
+  <%- include('../partials/confirmModal') %>
+<% } %>

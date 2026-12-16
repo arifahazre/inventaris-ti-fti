@@ -1,0 +1,30 @@
+<%
+  const isTambahAction =
+    typeof actionIcon !== 'undefined' &&
+    (actionIcon === 'bi-plus-lg' || actionIcon === 'bi-person-plus');
+%>
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><%= headerTitle %></h1>
+    <% if (typeof headerSubtitle !== 'undefined' && headerSubtitle) { %>
+      <p class="page-subtitle"><%= headerSubtitle %></p>
+    <% } %>
+  </div>
+
+  <% if (typeof actionUrl !== 'undefined' && actionUrl && typeof actionLabel !== 'undefined' && actionLabel) { %>
+    <a
+      href="<%= actionUrl %>"
+      class="btn <%= typeof actionClass !== 'undefined' && actionClass ? actionClass : 'btn-accent-yellow' %>"
+    >
+      <% if (isTambahAction) { %>
+        <span><%= actionLabel %></span>
+        <span class="btn-plus-dot" aria-hidden="true"><i class="bi bi-plus"></i></span>
+      <% } else { %>
+        <% if (typeof actionIcon !== 'undefined' && actionIcon) { %>
+          <i class="bi <%= actionIcon %>" aria-hidden="true"></i>
+        <% } %>
+        <span><%= actionLabel %></span>
+      <% } %>
+    </a>
+  <% } %>
+</div>

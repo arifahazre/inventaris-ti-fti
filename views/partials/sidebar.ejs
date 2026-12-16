@@ -1,0 +1,105 @@
+<aside id="appSidebar" class="sidebar" aria-label="Navigasi Utama">
+  <div class="sidebar-header">
+    <div class="sidebar-brand-mark p-1 overflow-hidden" aria-hidden="true">
+      <img src="/img/logo-fti.svg" alt="Logo FTI Universitas Andalas" class="w-100 h-100 object-fit-contain" />
+    </div>
+    <div class="lh-sm">
+      <div class="sidebar-brand-title">Inventaris TI</div>
+      <div class="sidebar-brand-subtitle">FTI Universitas Andalas</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section-label">Menu Utama</div>
+
+  <nav class="nav flex-column flex-grow-1">
+    <% if (user && user.role === 'Admin') { %>
+      <a
+        class="nav-link <%= activeMenu === 'dashboard' ? 'active' : '' %>"
+        href="/dashboard/admin"
+      >
+        <i class="bi bi-speedometer2" aria-hidden="true"></i>
+        <span>Dashboard</span>
+      </a>
+      <a
+        class="nav-link <%= activeMenu === 'aset' ? 'active' : '' %>"
+        href="/aset"
+      >
+        <i class="bi bi-pc-display" aria-hidden="true"></i>
+        <span>Manajemen Aset TI</span>
+      </a>
+      <a
+        class="nav-link <%= activeMenu === 'ruangan' ? 'active' : '' %>"
+        href="/ruangan"
+      >
+        <i class="bi bi-building" aria-hidden="true"></i>
+        <span>Manajemen Ruangan</span>
+      </a>
+      <a
+        class="nav-link <%= activeMenu === 'laporan' ? 'active' : '' %>"
+        href="/laporan"
+      >
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <span>Manajemen Laporan Kerusakan</span>
+      </a>
+      <a
+        class="nav-link <%= activeMenu === 'users' ? 'active' : '' %>"
+        href="/users"
+      >
+        <i class="bi bi-people" aria-hidden="true"></i>
+        <span>Manajemen Akun User</span>
+      </a>
+    <% } else if (user && user.role === 'User') { %>
+      <a
+        class="nav-link <%= activeMenu === 'dashboard' ? 'active' : '' %>"
+        href="/dashboard/user"
+      >
+        <i class="bi bi-speedometer2" aria-hidden="true"></i>
+        <span>Dashboard</span>
+      </a>
+      <a
+        class="nav-link <%= activeMenu === 'aset' ? 'active' : '' %>"
+        href="/aset"
+      >
+        <i class="bi bi-pc-display" aria-hidden="true"></i>
+        <span>Data Aset TI</span>
+      </a>
+      <a
+        class="nav-link <%= activeMenu === 'laporan-saya' ? 'active' : '' %>"
+        href="/laporan/saya"
+      >
+        <i class="bi bi-journal-text" aria-hidden="true"></i>
+        <span>Laporan Kerusakan Saya</span>
+      </a>
+      <a
+        class="nav-link <%= activeMenu === 'laporan-buat' ? 'active' : '' %>"
+        href="/laporan/buat"
+      >
+        <i class="bi bi-plus-circle" aria-hidden="true"></i>
+        <span>Buat Laporan Kerusakan</span>
+      </a>
+    <% } %>
+  </nav>
+
+  <div class="sidebar-footer">
+    <% if (user) { %>
+      <% const inisial = (user.username || 'U').charAt(0).toUpperCase(); %>
+      <div class="sidebar-user-card">
+        <div class="sidebar-avatar" aria-hidden="true"><%= inisial %></div>
+        <div class="min-w-0">
+          <div class="sidebar-user-name text-truncate"><%= user.username %></div>
+          <div class="sidebar-user-role text-truncate">
+            <%= user.role === 'Admin' ? 'Admin' : (user.nama_unit || 'User') %>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Logout memakai POST agar lebih aman dari permintaan GET tidak sengaja -->
+    <form action="/logout" method="POST">
+      <button type="submit" class="btn logout-btn">
+        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+        <span>Logout</span>
+      </button>
+    </form>
+  </div>
+</aside>

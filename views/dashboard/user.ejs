@@ -1,0 +1,177 @@
+<%
+  function formatTanggal(tgl) {
+    return new Date(tgl).toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  const totalLaporanSaya = Number(stats.totalLaporanSaya) || 0;
+  const jmlMenunggu = Number(stats.laporanPerStatus['Menunggu']) || 0;
+  const jmlDiproses = Number(stats.laporanPerStatus['Diproses']) || 0;
+  const jmlSelesai = Number(stats.laporanPerStatus['Selesai']) || 0;
+  const jmlDitolak = Number(stats.laporanPerStatus['Ditolak']) || 0;
+
+  const pctMenunggu = totalLaporanSaya > 0 ? Math.round((jmlMenunggu / totalLaporanSaya) * 100) : 0;
+  const pctDiproses = totalLaporanSaya > 0 ? Math.round((jmlDiproses / totalLaporanSaya) * 100) : 0;
+  const pctSelesai = totalLaporanSaya > 0 ? Math.round((jmlSelesai / totalLaporanSaya) * 100) : 0;
+  const pctDitolak = totalLaporanSaya > 0 ? Math.round((jmlDitolak / totalLaporanSaya) * 100) : 0;
+%>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard Unit / Ruangan</h1>
+    <p class="page-subtitle">
+      Selamat datang, <strong><%= user.nama_unit || user.username %></strong>.
+    </p>
+  </div>
+
+  <a href="/laporan/buat" class="btn btn-accent-yellow">
+    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+    <span>Buat Laporan</span>
+  </a>
+</div>
+
+<!-- Baris 1: 6 Kartu Ringkasan Unit (aksen garis kiri formal, tanpa bulatan ikon pastel) -->
+<section aria-label="Ringkasan Unit" class="mb-4">
+  <div class="row g-3">
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/aset" class="kpi-formal-card kpi-formal-card--teal h-100">
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <span class="kpi-formal-label">Aset TI Aktif</span>
+          <i class="bi bi-arrow-up-right small" style="color: var(--accent-teal);" aria-hidden="true"></i>
+        </div>
+        <div class="kpi-formal-value tabular-nums"><%= stats.totalAsetAktif %></div>
+        <div class="kpi-formal-meta" style="font-weight: 500;">Dapat dilaporkan</div>
+      </a>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/laporan/saya" class="kpi-formal-card kpi-formal-card--teal h-100">
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <span class="kpi-formal-label">Total Laporan</span>
+          <i class="bi bi-arrow-up-right small" style="color: var(--accent-teal);" aria-hidden="true"></i>
+        </div>
+        <div class="kpi-formal-value tabular-nums"><%= totalLaporanSaya %></div>
+        <div class="kpi-formal-meta" style="font-weight: 500;">Laporan aktif unit</div>
+      </a>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/laporan/saya?status=Menunggu" class="kpi-formal-card kpi-formal-card--warning h-100">
+        <div class="d-flex justify-content-between align-items-baseline gap-2">
+          <span class="kpi-formal-label">Menunggu</span>
+          <span class="kpi-formal-meta tabular-nums"><%= pctMenunggu %>%</span>
+        </div>
+        <div class="kpi-formal-value tabular-nums"><%= jmlMenunggu %></div>
+        <div class="mini-progress-track" style="height: 5px;" aria-hidden="true">
+          <div class="mini-progress-fill mini-progress-fill--warning" data-progress-width="<%= pctMenunggu %>"></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/laporan/saya?status=Diproses" class="kpi-formal-card kpi-formal-card--info h-100">
+        <div class="d-flex justify-content-between align-items-baseline gap-2">
+          <span class="kpi-formal-label">Diproses</span>
+          <span class="kpi-formal-meta tabular-nums"><%= pctDiproses %>%</span>
+        </div>
+        <div class="kpi-formal-value tabular-nums"><%= jmlDiproses %></div>
+        <div class="mini-progress-track" style="height: 5px;" aria-hidden="true">
+          <div class="mini-progress-fill mini-progress-fill--info" data-progress-width="<%= pctDiproses %>"></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/laporan/saya?status=Selesai" class="kpi-formal-card kpi-formal-card--success h-100">
+        <div class="d-flex justify-content-between align-items-baseline gap-2">
+          <span class="kpi-formal-label">Selesai</span>
+          <span class="kpi-formal-meta tabular-nums"><%= pctSelesai %>%</span>
+        </div>
+        <div class="kpi-formal-value tabular-nums"><%= jmlSelesai %></div>
+        <div class="mini-progress-track" style="height: 5px;" aria-hidden="true">
+          <div class="mini-progress-fill mini-progress-fill--success" data-progress-width="<%= pctSelesai %>"></div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2">
+      <a href="/laporan/saya?status=Ditolak" class="kpi-formal-card kpi-formal-card--danger h-100">
+        <div class="d-flex justify-content-between align-items-baseline gap-2">
+          <span class="kpi-formal-label">Ditolak</span>
+          <span class="kpi-formal-meta tabular-nums"><%= pctDitolak %>%</span>
+        </div>
+        <div class="kpi-formal-value tabular-nums"><%= jmlDitolak %></div>
+        <div class="mini-progress-track" style="height: 5px;" aria-hidden="true">
+          <div class="mini-progress-fill mini-progress-fill--danger" data-progress-width="<%= pctDitolak %>"></div>
+        </div>
+      </a>
+    </div>
+  </div>
+  <div class="mt-2 px-1" style="font-size: 12.5px; color: var(--light-on-surface-variant);">
+    Angka laporan hanya menghitung laporan aktif milik unit ini (tidak termasuk arsip).
+  </div>
+</section>
+
+<!-- Baris 2: Tabel 5 laporan terbaru milik unit ini -->
+<div class="card table-card">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h2 class="card-title-sm">5 Laporan Kerusakan Terbaru Unit Ini</h2>
+    <a href="/laporan/saya" class="btn btn-outline-secondary btn-sm">Lihat Semua</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th class="ps-4">Kode</th>
+            <th>Tanggal</th>
+            <th>Aset TI</th>
+            <th class="text-center">Status</th>
+            <th class="col-aksi text-center pe-4">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (stats.laporanTerbaru.length === 0) { %>
+            <tr>
+              <td colspan="5" class="p-0">
+                <%- include('../partials/emptyState', {
+                  icon: 'bi-journal-check',
+                  message: 'Belum ada laporan kerusakan yang dikirim oleh unit ini.'
+                }) %>
+              </td>
+            </tr>
+          <% } else { %>
+            <% stats.laporanTerbaru.forEach((l) => { %>
+              <tr>
+                <td class="ps-4 mono-code text-nowrap"><%= l.kode_laporan %></td>
+                <td class="small tabular-nums text-nowrap" style="color: var(--light-on-surface-variant);">
+                  <%= formatTanggal(l.tanggal_laporan) %>
+                </td>
+                <td>
+                  <div class="fw-semibold"><%= l.nama_aset %></div>
+                  <div class="mono-code" style="font-size: 12px;"><%= l.kode_aset %></div>
+                </td>
+                <td class="text-center">
+                  <%- include('../partials/statusBadge', { label: l.status_laporan }) %>
+                </td>
+                <td class="col-aksi text-center pe-4">
+                  <div class="aksi-group">
+                    <a href="/laporan/<%= l.id_laporan %>" class="btn-table-action" title="Detail">
+                      <i class="bi bi-eye" aria-hidden="true"></i>
+                      <span>Detail</span>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
