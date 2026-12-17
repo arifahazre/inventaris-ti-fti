@@ -1301,6 +1301,16 @@ td.col-aksi.col-aksi--centered {
   color: var(--light-on-error-container);
 }
 
+.aksi-dropdown-item--warning {
+  color: var(--warning);
+}
+
+.aksi-dropdown-item--warning:hover,
+.aksi-dropdown-item--warning:focus {
+  background-color: var(--warning-container);
+  color: var(--on-warning-container);
+}
+
 .aksi-dropdown-item--muted {
   color: var(--light-on-surface-variant);
 }

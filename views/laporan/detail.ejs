@@ -157,17 +157,13 @@
 
       <div class="col-12 detail-spec-item <%= laporan.status_laporan === 'Dibatalkan' ? 'detail-spec-item--bordered' : 'border-bottom-0' %>">
         <div class="detail-spec-label mb-2">Deskripsi Kerusakan</div>
-        <div class="p-3 rounded-3" style="background-color: var(--light-surface-container-low); border: 1px solid var(--light-outline-variant); white-space: pre-line;">
-          <%= laporan.deskripsi_kerusakan %>
-        </div>
+        <div class="p-3 rounded-3" style="background-color: var(--light-surface-container-low); border: 1px solid var(--light-outline-variant); white-space: pre-line;"><%= laporan.deskripsi_kerusakan %></div>
       </div>
 
       <% if (laporan.status_laporan === 'Dibatalkan') { %>
         <div class="col-12 detail-spec-item border-bottom-0">
           <div class="detail-spec-label mb-2">Alasan Pembatalan</div>
-          <div class="p-3 rounded-3" style="background-color: var(--light-surface-container-low); border: 1px solid var(--light-outline-variant); white-space: pre-line;">
-            <%= laporan.alasan_batal || 'Tidak ada catatan pembatalan.' %>
-          </div>
+          <div class="p-3 rounded-3" style="background-color: var(--light-surface-container-low); border: 1px solid var(--light-outline-variant); white-space: pre-line;"><%= laporan.alasan_batal || 'Tidak ada catatan pembatalan.' %></div>
         </div>
       <% } %>
     </div>

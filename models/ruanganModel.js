@@ -95,7 +95,7 @@ async function findAsetByRuanganId(id) {
     `SELECT id_aset, kode_aset, nama_aset, kategori, tahun_perolehan, kondisi, status_aset
      FROM aset
      WHERE id_ruangan = ?
-     ORDER BY id_aset ASC`,
+     ORDER BY kategori ASC, id_aset ASC`,
     [id]
   );
   return rows;

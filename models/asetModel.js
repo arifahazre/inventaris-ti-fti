@@ -70,7 +70,7 @@ async function findAll({ filters = {}, limit = 10, offset = 0, idUserAktif = nul
      GROUP BY a.id_aset, a.kode_aset, a.nama_aset, a.kategori, a.id_ruangan,
               a.tahun_perolehan, a.kondisi, a.status_aset,
               r.kode_ruangan, r.nama_ruangan, r.status_ruangan
-     ORDER BY a.id_aset ASC
+     ORDER BY a.kategori ASC, a.id_aset ASC
      LIMIT ? OFFSET ?`,
     queryParams
   );
@@ -93,7 +93,7 @@ async function findAllForExport(filters = {}) {
      GROUP BY a.id_aset, a.kode_aset, a.nama_aset, a.kategori, a.id_ruangan,
               a.tahun_perolehan, a.kondisi, a.status_aset,
               r.kode_ruangan, r.nama_ruangan, r.status_ruangan
-     ORDER BY a.id_aset ASC`,
+     ORDER BY a.kategori ASC, a.id_aset ASC`,
     params
   );
   return rows;

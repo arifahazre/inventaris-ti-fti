@@ -158,19 +158,11 @@
 
 <!-- Daftar laporan kerusakan untuk aset ini -->
 <div id="riwayat-laporan" class="card table-card mt-4">
-  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <div>
-      <h2 class="card-title-sm">Riwayat Laporan Kerusakan Aset Ini</h2>
-      <small style="color: var(--light-on-surface-variant);">
-        <%= user.role === 'User' ? 'Laporan aktif milik unit Anda pada perangkat ini.' : 'Seluruh laporan kerusakan yang tercatat untuk perangkat ini.' %>
-      </small>
-    </div>
-    <% if (user.role === 'User' && aset.status_aset === 'Aktif') { %>
-      <a href="/laporan/buat" class="btn btn-accent-yellow btn-sm">
-        <i class="bi bi-plus-circle" aria-hidden="true"></i>
-        <span>Buat Laporan</span>
-      </a>
-    <% } %>
+  <div class="card-header">
+    <h2 class="card-title-sm">Riwayat Laporan Kerusakan Aset Ini</h2>
+    <small style="color: var(--light-on-surface-variant);">
+      <%= user.role === 'User' ? 'Laporan aktif milik unit Anda pada perangkat ini.' : 'Seluruh laporan kerusakan yang tercatat untuk perangkat ini.' %>
+    </small>
   </div>
   <div class="card-body p-0">
     <div class="table-responsive">

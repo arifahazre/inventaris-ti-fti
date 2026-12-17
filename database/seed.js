@@ -496,14 +496,16 @@ async function jalankanSeed() {
       }
     }
 
-    // 4. Seed tabel laporan_kerusakan (12 data simulasi)
+    // 4. Seed tabel laporan_kerusakan (diurutkan dari tanggal terlama agar kode LAP-001..LAP-024 urut kronologis)
     const [semuaUser] = await koneksi.query('SELECT id_user, username FROM users');
     const petaUser = new Map(semuaUser.map((u) => [u.username, u.id_user]));
 
     const [semuaAset] = await koneksi.query('SELECT id_aset, nama_aset FROM aset');
     const petaAset = new Map(semuaAset.map((a) => [a.nama_aset, a.id_aset]));
 
-    for (const lap of laporanSimulasi) {
+    const laporanUrutKronologis = [...laporanSimulasi].sort((a, b) => b.hariLalu - a.hariLalu);
+
+    for (const lap of laporanUrutKronologis) {
       const idUser = petaUser.get(lap.username);
       const idAset = petaAset.get(lap.namaAset);
 

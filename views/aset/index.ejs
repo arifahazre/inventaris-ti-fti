@@ -112,7 +112,7 @@
             <th style="width: 90px;" class="text-center">Tahun</th>
             <th style="width: 145px;" class="text-center">Kondisi</th>
             <th style="width: 135px;" class="text-center">Status</th>
-            <th style="width: 230px;" class="col-aksi text-center pe-4">Aksi</th>
+            <th style="width: 128px;" class="col-aksi text-center pe-4">Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -161,93 +161,119 @@
                 <td class="text-center">
                   <%- include('../partials/statusBadge', { label: a.status_aset }) %>
                 </td>
-                <td class="col-aksi text-center pe-4">
-                  <div class="aksi-group">
+                <td class="col-aksi col-aksi--centered text-center pe-4">
+                  <% if (user.role === 'Admin') { %>
+                    <div class="dropdown d-inline-block">
+                      <button
+                        type="button"
+                        class="btn-table-action btn-table-action--dropdown dropdown-toggle"
+                        data-bs-toggle="dropdown"
+                        data-bs-popper-config='{"strategy":"fixed"}'
+                        aria-expanded="false"
+                        aria-label="Pilih aksi untuk <%= a.kode_aset %>"
+                      >
+                        <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                        <span>Aksi</span>
+                      </button>
+                      <ul class="dropdown-menu dropdown-menu-end aksi-dropdown-menu">
+                        <li>
+                          <a href="/aset/<%= a.id_aset %>" class="dropdown-item aksi-dropdown-item">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                            <span>Detail</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a href="/aset/<%= a.id_aset %>/edit" class="dropdown-item aksi-dropdown-item aksi-dropdown-item--info">
+                            <i class="bi bi-pencil" aria-hidden="true"></i>
+                            <span>Edit</span>
+                          </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1" /></li>
+
+                        <% if (a.status_aset === 'Aktif') { %>
+                          <% if (jumlahLaporan === 0) { %>
+                            <li>
+                              <button
+                                type="button"
+                                class="dropdown-item aksi-dropdown-item aksi-dropdown-item--danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#konfirmasiModal"
+                                data-action="/aset/<%= a.id_aset %>/hapus"
+                                data-title="Hapus Aset Permanen"
+                                data-message="Yakin ingin menghapus permanen aset <%= a.kode_aset %> (<%= a.nama_aset %>)? Aksi ini tidak dapat dibatalkan."
+                                data-btn-text="Hapus Permanen"
+                                data-btn-class="btn-danger"
+                                data-redirect="index"
+                              >
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                <span>Hapus</span>
+                              </button>
+                            </li>
+                          <% } else { %>
+                            <li>
+                              <button
+                                type="button"
+                                class="dropdown-item aksi-dropdown-item aksi-dropdown-item--warning"
+                                data-bs-toggle="modal"
+                                data-bs-target="#konfirmasiModal"
+                                data-action="/aset/<%= a.id_aset %>/nonaktifkan"
+                                data-title="Nonaktifkan Aset"
+                                data-message="Nonaktifkan aset <%= a.kode_aset %> (<%= a.nama_aset %>)?"
+                                data-btn-text="Nonaktifkan"
+                                data-btn-class="btn-warning"
+                                data-redirect="index"
+                              >
+                                <i class="bi bi-slash-circle" aria-hidden="true"></i>
+                                <span>Nonaktifkan</span>
+                              </button>
+                            </li>
+                          <% } %>
+                        <% } else { %>
+                          <li>
+                            <button
+                              type="button"
+                              class="dropdown-item aksi-dropdown-item aksi-dropdown-item--success"
+                              data-bs-toggle="modal"
+                              data-bs-target="#konfirmasiModal"
+                              data-action="/aset/<%= a.id_aset %>/aktifkan"
+                              data-title="Aktifkan Aset"
+                              data-message="Aktifkan kembali aset <%= a.kode_aset %> (<%= a.nama_aset %>)?"
+                              data-btn-text="Aktifkan"
+                              data-btn-class="btn-success"
+                              data-redirect="index"
+                            >
+                              <i class="bi bi-check-circle" aria-hidden="true"></i>
+                              <span>Aktifkan</span>
+                            </button>
+                          </li>
+                          <% if (jumlahLaporan === 0) { %>
+                            <li>
+                              <button
+                                type="button"
+                                class="dropdown-item aksi-dropdown-item aksi-dropdown-item--danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#konfirmasiModal"
+                                data-action="/aset/<%= a.id_aset %>/hapus"
+                                data-title="Hapus Aset Permanen"
+                                data-message="Yakin ingin menghapus permanen aset <%= a.kode_aset %> (<%= a.nama_aset %>)? Aksi ini tidak dapat dibatalkan."
+                                data-btn-text="Hapus Permanen"
+                                data-btn-class="btn-danger"
+                                data-redirect="index"
+                              >
+                                <i class="bi bi-trash" aria-hidden="true"></i>
+                                <span>Hapus</span>
+                              </button>
+                            </li>
+                          <% } %>
+                        <% } %>
+                      </ul>
+                    </div>
+                  <% } else { %>
                     <a href="/aset/<%= a.id_aset %>" class="btn-table-action" title="Detail">
                       <i class="bi bi-eye" aria-hidden="true"></i>
                       <span>Detail</span>
                     </a>
-
-                    <% if (user.role === 'Admin') { %>
-                      <a href="/aset/<%= a.id_aset %>/edit" class="btn-table-action" title="Edit">
-                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                        <span>Edit</span>
-                      </a>
-
-                      <% if (a.status_aset === 'Aktif') { %>
-                        <% if (jumlahLaporan === 0) { %>
-                          <button
-                            type="button"
-                            class="btn-table-action btn-table-action--danger"
-                            data-bs-toggle="modal"
-                            data-bs-target="#konfirmasiModal"
-                            data-action="/aset/<%= a.id_aset %>/hapus"
-                            data-title="Hapus Aset Permanen"
-                            data-message="Yakin ingin menghapus permanen aset <%= a.kode_aset %> (<%= a.nama_aset %>)? Aksi ini tidak dapat dibatalkan."
-                            data-btn-text="Hapus Permanen"
-                            data-btn-class="btn-danger"
-                            data-redirect="index"
-                            title="Hapus"
-                          >
-                            <i class="bi bi-trash" aria-hidden="true"></i>
-                            <span>Hapus</span>
-                          </button>
-                        <% } else { %>
-                          <button
-                            type="button"
-                            class="btn-table-action btn-table-action--warning"
-                            data-bs-toggle="modal"
-                            data-bs-target="#konfirmasiModal"
-                            data-action="/aset/<%= a.id_aset %>/nonaktifkan"
-                            data-title="Nonaktifkan Aset"
-                            data-message="Nonaktifkan aset <%= a.kode_aset %> (<%= a.nama_aset %>)?"
-                            data-btn-text="Nonaktifkan"
-                            data-btn-class="btn-warning"
-                            data-redirect="index"
-                            title="Nonaktifkan"
-                          >
-                            <i class="bi bi-slash-circle" aria-hidden="true"></i>
-                            <span>Nonaktifkan</span>
-                          </button>
-                        <% } %>
-                      <% } else { %>
-                        <button
-                          type="button"
-                          class="btn-table-action btn-table-action--success"
-                          data-bs-toggle="modal"
-                          data-bs-target="#konfirmasiModal"
-                          data-action="/aset/<%= a.id_aset %>/aktifkan"
-                          data-title="Aktifkan Aset"
-                          data-message="Aktifkan kembali aset <%= a.kode_aset %> (<%= a.nama_aset %>)?"
-                          data-btn-text="Aktifkan"
-                          data-btn-class="btn-success"
-                          data-redirect="index"
-                          title="Aktifkan"
-                        >
-                          <i class="bi bi-check-circle" aria-hidden="true"></i>
-                          <span>Aktifkan</span>
-                        </button>
-                        <% if (jumlahLaporan === 0) { %>
-                          <button
-                            type="button"
-                            class="btn-table-action btn-table-action--danger"
-                            data-bs-toggle="modal"
-                            data-bs-target="#konfirmasiModal"
-                            data-action="/aset/<%= a.id_aset %>/hapus"
-                            data-title="Hapus Aset Permanen"
-                            data-message="Yakin ingin menghapus permanen aset <%= a.kode_aset %> (<%= a.nama_aset %>)? Aksi ini tidak dapat dibatalkan."
-                            data-btn-text="Hapus Permanen"
-                            data-btn-class="btn-danger"
-                            data-redirect="index"
-                            title="Hapus"
-                          >
-                            <i class="bi bi-trash" aria-hidden="true"></i>
-                            <span>Hapus</span>
-                          </button>
-                        <% } %>
-                      <% } %>
-                    <% } %>
-                  </div>
+                  <% } %>
                 </td>
               </tr>
             <% }) %>
